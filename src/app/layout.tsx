@@ -1,46 +1,50 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FAF7F2",
+  themeColor: "#F5EFE6",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://glamupwithrumsha.com"),
+  metadataBase: new URL("https://aanyaraoatelier.com"),
   title: {
-    default: "Glamup With Rumsha | Luxury On-Location Makeup Artistry",
-    template: "%s | Glamup With Rumsha",
+    default: "lampup wit Rumsha | Haute Couture Beauty & Editorial Artistry",
+    template: "%s | lampup wit Rumsha",
   },
   description:
-    "Exclusive on-location luxury bridal, engagement, and editorial makeup artistry by Rumsha. We travel directly to your hotel suite, venue, or home.",
+    "Haute couture bridal artistry, editorial runways, and private masterclasses by Aanya Rao. Celebrating organic radiance, bone structure, and bespoke beauty.",
   keywords: [
-    "traveling makeup artist",
-    "bridal makeup artist",
-    "on-location makeup",
-    "wedding makeup artist Delhi NCR",
-    "destination wedding makeup",
-    "luxury bridal glam",
-    "engagement makeup",
+    "lampup wit Rumsha",
+    "couture bridal makeup",
     "editorial makeup artist",
+    "luxury beauty atelier",
+    "destination wedding makeup artist",
+    "high fashion makeup artist Mumbai Paris",
+    "quiet luxury makeup",
   ],
-  authors: [{ name: "Rumsha", url: "https://glamupwithrumsha.com" }],
-  creator: "Rumsha",
-  publisher: "Glamup With Rumsha",
+  authors: [{ name: "Aanya Rao", url: "https://aanyaraoatelier.com" }],
+  creator: "Aanya Rao",
+  publisher: "lampup wit Rumsha",
   formatDetection: {
     email: false,
     address: true,
@@ -49,41 +53,28 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://glamupwithrumsha.com",
-    title: "Glamup With Rumsha | Luxury On-Location Makeup Artistry",
+    url: "https://aanyaraoatelier.com",
+    title: "lampup wit Rumsha | Haute Couture Beauty & Editorial Artistry",
     description:
-      "Exclusive on-location luxury bridal and editorial makeup artistry. Bringing bespoke beauty experiences directly to your wedding venue.",
-    siteName: "Glamup With Rumsha",
+      "Haute couture bridal artistry, editorial runways, and private masterclasses celebrating organic radiance.",
+    siteName: "lampup wit Rumsha",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Glamup With Rumsha | Luxury Makeup Artistry",
+    title: "lampup wit Rumsha | Haute Couture Artistry",
     description:
-      "Independent luxury bridal and editorial makeup artist traveling to your venue.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+      "Haute couture bridal artistry, editorial runways, and private masterclasses celebrating organic radiance.",
   },
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-[#FAF7F2] text-[#25201F]">
+    <html lang="en" className={`${cormorant.variable} ${plusJakarta.variable}`}>
+      <body className="antialiased min-h-screen bg-[var(--color-alabaster)] text-[var(--color-maroon)] selection:bg-[var(--color-sand)] selection:text-[var(--color-maroon)]">
         <Providers>{children}</Providers>
       </body>
     </html>

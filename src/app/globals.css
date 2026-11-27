@@ -2,13 +2,20 @@
 @import "../styles/tokens.css";
 
 @theme inline {
+  --color-alabaster: var(--color-alabaster);
+  --color-sand: var(--color-sand);
+  --color-maroon: var(--color-maroon);
+  --color-maroon-hover: var(--color-maroon-hover);
+  --color-terracotta: var(--color-terracotta);
+  --color-hairline: var(--color-hairline);
+  --color-hairline-light: var(--color-hairline-light);
+
   --color-ink: var(--color-ink);
   --color-muted: var(--color-muted);
   --color-cream: var(--color-cream);
   --color-surface: var(--color-surface);
   --color-rose: var(--color-rose);
   --color-rose-deep: var(--color-rose-deep);
-  --color-sand: var(--color-sand);
   --color-line: var(--color-line);
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
@@ -28,13 +35,25 @@
 }
 
 body {
-  background-color: var(--color-cream);
-  color: var(--color-ink);
+  background-color: var(--color-alabaster);
+  color: var(--color-maroon);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-h1, h2, h3, .font-serif {
+h1, h2, h3, h4, .font-serif {
   font-family: var(--font-serif);
+}
+
+/* Custom Cursor support */
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor [role="button"],
+  body.has-custom-cursor input[type="submit"] {
+    cursor: none !important;
+  }
 }
