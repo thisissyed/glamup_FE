@@ -46,18 +46,49 @@ export function normalizeApiError(error: unknown, status?: number): ApiError {
 
   if (typeof error === "object" && error !== null) {
     const err = error as Record<string, unknown>;
-    const code = typeof err.code === "string" ? err.code : "API_ERROR";
+
+    // Handle nested backend structure: { error: { code, message, details }, requestId }
+    const nested =
+      typeof err.error === "object" && err.error !== null
+        ? (err.error as Record<string, unknown>)
+        : undefined;
+
+    const code =
+      typeof nested?.code === "string"
+        ? nested.code
+        : typeof err.code === "string"
+        ? err.code
+        : "API_ERROR";
+
     const message =
-      typeof err.message === "string"
+      typeof nested?.message === "string"
+        ? nested.message
+        : typeof err.message === "string"
         ? err.message
         : typeof err.error === "string"
         ? err.error
         : "An unexpected error occurred. Please try again.";
-    const fieldErrors =
+
+    let fieldErrors =
       typeof err.fieldErrors === "object" && err.fieldErrors !== null
         ? (err.fieldErrors as Record<string, string>)
         : undefined;
-    const requestId = typeof err.requestId === "string" ? err.requestId : undefined;
+
+    if (!fieldErrors && Array.isArray(nested?.details)) {
+      fieldErrors = {};
+      for (const item of nested.details) {
+        if (typeof item === "object" && item !== null && "path" in item && "message" in item) {
+          fieldErrors[String(item.path)] = String(item.message);
+        }
+      }
+    }
+
+    const requestId =
+      typeof err.requestId === "string"
+        ? err.requestId
+        : typeof nested?.requestId === "string"
+        ? nested.requestId
+        : undefined;
 
     return {
       code,

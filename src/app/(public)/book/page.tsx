@@ -24,7 +24,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
-import { FormField, FormLabel, FormMessage } from "@/components/forms/form-field";
+import {
+  FormField,
+  FormLabel,
+  FormMessage,
+} from "@/components/forms/form-field";
 import { usePublicServices } from "@/features/services/hooks/usePublicServices";
 import { useCreateBookingRequest } from "@/features/booking/hooks/useBooking";
 import {
@@ -54,7 +58,8 @@ const FALLBACK_SERVICES: PublicService[] = [
   {
     id: "bridal-signature",
     name: "Bridal Signature Artistry",
-    description: "Full bridal transformation, skin prep, luxury lashes, dupatta draping, and touch-up kit.",
+    description:
+      "Full bridal transformation, skin prep, luxury lashes, dupatta draping, and touch-up kit.",
     durationMinutes: 180,
     displayPrice: "15,000",
     currency: "INR",
@@ -62,7 +67,8 @@ const FALLBACK_SERVICES: PublicService[] = [
   {
     id: "engagement-reception",
     name: "Engagement & Reception Glam",
-    description: "Luminous, radiant beauty designed for evening lighting and celebration wear.",
+    description:
+      "Luminous, radiant beauty designed for evening lighting and celebration wear.",
     durationMinutes: 120,
     displayPrice: "10,000",
     currency: "INR",
@@ -70,7 +76,8 @@ const FALLBACK_SERVICES: PublicService[] = [
   {
     id: "party-editorial",
     name: "Party & Occasion Makeup",
-    description: "Tailored glam for bridesmaids, family members, or milestone celebrations.",
+    description:
+      "Tailored glam for bridesmaids, family members, or milestone celebrations.",
     durationMinutes: 75,
     displayPrice: "5,500",
     currency: "INR",
@@ -89,7 +96,10 @@ function BookingFormContent() {
   const [copied, setCopied] = useState<boolean>(false);
 
   const { data: remoteServices } = usePublicServices();
-  const services = remoteServices && remoteServices.length > 0 ? remoteServices : FALLBACK_SERVICES;
+  const services =
+    remoteServices && remoteServices.length > 0
+      ? remoteServices
+      : FALLBACK_SERVICES;
 
   const createBookingMutation = useCreateBookingRequest();
 
@@ -120,7 +130,10 @@ function BookingFormContent() {
   const formValues = watch();
 
   useEffect(() => {
-    if (preselectedServiceId && services.some((s) => s.id === preselectedServiceId)) {
+    if (
+      preselectedServiceId &&
+      services.some((s) => s.id === preselectedServiceId)
+    ) {
       setValue("serviceId", preselectedServiceId);
     }
   }, [preselectedServiceId, services, setValue]);
@@ -130,7 +143,12 @@ function BookingFormContent() {
     if (currentStep === 1) {
       isValid = await trigger(["serviceId"]);
     } else if (currentStep === 2) {
-      isValid = await trigger(["eventDate", "preferredStartTime", "peopleCount", "eventAddress"]);
+      isValid = await trigger([
+        "eventDate",
+        "preferredStartTime",
+        "peopleCount",
+        "eventAddress",
+      ]);
     } else if (currentStep === 3) {
       isValid = await trigger(["fullName", "phone", "email", "customerNotes"]);
     }
@@ -148,7 +166,9 @@ function BookingFormContent() {
 
   const onSubmit = async (data: CreateBookingFormData) => {
     // Generate ISO timestamp from eventDate and preferredStartTime
-    const eventDateTime = new Date(`${data.eventDate}T${convertTimeTo24H(data.preferredStartTime)}:00Z`).toISOString();
+    const eventDateTime = new Date(
+      `${data.eventDate}T${convertTimeTo24H(data.preferredStartTime)}:00Z`,
+    ).toISOString();
 
     const payload: CreateBookingRequest = {
       serviceId: data.serviceId,
@@ -166,7 +186,9 @@ function BookingFormContent() {
     try {
       const response = await createBookingMutation.mutateAsync(payload);
       setSubmissionResult({
-        reference: response.bookingReference || `GLAM-${Math.floor(1000 + Math.random() * 9000)}`,
+        reference:
+          response.bookingReference ||
+          `GLAM-${Math.floor(1000 + Math.random() * 9000)}`,
         bookingId: response.bookingId || "new-booking",
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -207,7 +229,8 @@ function BookingFormContent() {
                 Thank you, {formValues.fullName}!
               </h1>
               <p className="text-sm text-[var(--color-muted)] max-w-md mx-auto leading-relaxed">
-                Your on-location artistry request has been submitted. Rumsha will review your venue location, schedule, and date.
+                Your on-location artistry request has been submitted. Rumsha
+                will review your venue location, schedule, and date.
               </p>
             </div>
 
@@ -226,11 +249,16 @@ function BookingFormContent() {
                   className="rounded-lg p-2 text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-sand)] transition-colors"
                   aria-label="Copy booking reference"
                 >
-                  {copied ? <Check className="h-5 w-5 text-emerald-600" /> : <Copy className="h-5 w-5" />}
+                  {copied ? (
+                    <Check className="h-5 w-5 text-emerald-600" />
+                  ) : (
+                    <Copy className="h-5 w-5" />
+                  )}
                 </button>
               </div>
               <p className="text-[11px] text-[var(--color-muted)]">
-                Save this reference. You can check your quote and status anytime without an account.
+                Save this reference. You can check your quote and status anytime
+                without an account.
               </p>
             </div>
 
@@ -241,27 +269,38 @@ function BookingFormContent() {
               </h4>
               <ol className="text-xs text-[var(--color-muted)] space-y-2 list-decimal list-inside leading-relaxed">
                 <li>
-                  <strong>Quotation Review:</strong> Rumsha reviews your venue address to calculate the travel and logistics fee.
+                  <strong>Quotation Review:</strong> Rumsha reviews your venue
+                  address to calculate the travel and logistics fee.
                 </li>
                 <li>
-                  <strong>Status & Advance Notification:</strong> You will receive a quotation with payment instructions and an advance deadline.
+                  <strong>Status & Advance Notification:</strong> You will
+                  receive a quotation with payment instructions and an advance
+                  deadline.
                 </li>
                 <li>
-                  <strong>Locking Your Date:</strong> Submitting your advance locks in your slot on Rumsha&apos;s event calendar.
+                  <strong>Locking Your Date:</strong> Submitting your advance
+                  locks in your slot on Rumsha&apos;s event calendar.
                 </li>
               </ol>
             </div>
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              <Link href={`/booking/${encodeURIComponent(submissionResult.bookingId)}`} className="w-full sm:w-auto">
+              <Link
+                href={`/booking/${encodeURIComponent(submissionResult.bookingId)}`}
+                className="w-full sm:w-auto"
+              >
                 <Button size="lg" className="w-full sm:w-auto gap-2">
                   View Booking Status
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
               <Link href="/" className="w-full sm:w-auto">
-                <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                >
                   Return to Home
                 </Button>
               </Link>
@@ -285,7 +324,8 @@ function BookingFormContent() {
             Reserve Your On-Location Glam
           </h1>
           <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-lg mx-auto">
-            No password or account creation required. Submit your event details to receive a tailored quotation with travel fees.
+            No password or account creation required. Submit your event details
+            to receive a tailored quotation with travel fees.
           </p>
         </div>
 
@@ -296,20 +336,29 @@ function BookingFormContent() {
             const isCompleted = currentStep > step;
             const isCurrent = currentStep === step;
             return (
-              <div key={step} className="relative z-10 flex flex-col items-center">
+              <div
+                key={step}
+                className="relative z-10 flex flex-col items-center"
+              >
                 <div
                   className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all ${
                     isCompleted
                       ? "bg-[var(--color-rose-deep)] text-white"
                       : isCurrent
-                      ? "bg-[var(--color-ink)] text-white ring-4 ring-[var(--color-sand)]"
-                      : "bg-[var(--color-surface)] text-[var(--color-muted)] border border-[var(--color-line)]"
+                        ? "bg-[var(--color-ink)] text-white ring-4 ring-[var(--color-sand)]"
+                        : "bg-[var(--color-surface)] text-[var(--color-muted)] border border-[var(--color-line)]"
                   }`}
                 >
                   {isCompleted ? <Check className="h-4 w-4" /> : step}
                 </div>
                 <span className="text-[10px] font-medium text-[var(--color-muted)] mt-1 hidden sm:inline">
-                  {step === 1 ? "Service" : step === 2 ? "Logistics" : step === 3 ? "Contact" : "Review"}
+                  {step === 1
+                    ? "Service"
+                    : step === 2
+                      ? "Logistics"
+                      : step === 3
+                        ? "Contact"
+                        : "Review"}
                 </span>
               </div>
             );
@@ -327,7 +376,8 @@ function BookingFormContent() {
                     Step 1: Select Your Artistry Service
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-1">
-                    Choose the primary makeup experience for your event. Base indicative prices shown.
+                    Choose the primary makeup experience for your event. Base
+                    indicative prices shown.
                   </p>
                 </div>
 
@@ -341,7 +391,11 @@ function BookingFormContent() {
                     return (
                       <div
                         key={service.id}
-                        onClick={() => setValue("serviceId", service.id, { shouldValidate: true })}
+                        onClick={() =>
+                          setValue("serviceId", service.id, {
+                            shouldValidate: true,
+                          })
+                        }
                         className={`cursor-pointer rounded-2xl border p-5 transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 ${
                           isSelected
                             ? "border-[var(--color-rose-deep)] bg-[var(--color-sand)]/30 ring-2 ring-[var(--color-rose)]/20"
@@ -391,7 +445,8 @@ function BookingFormContent() {
                     Step 2: Event Date & Venue Logistics
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-1">
-                    Rumsha travels directly to your location. Precise venue details ensure accurate travel quotation.
+                    Rumsha travels directly to your location. Precise venue
+                    details ensure accurate travel quotation.
                   </p>
                 </div>
 
@@ -409,14 +464,19 @@ function BookingFormContent() {
 
                   <FormField>
                     <FormLabel required>Preferred Ready-By Time</FormLabel>
-                    <Select {...register("preferredStartTime")} error={!!errors.preferredStartTime}>
+                    <Select
+                      {...register("preferredStartTime")}
+                      error={!!errors.preferredStartTime}
+                    >
                       {START_TIMES.map((time) => (
                         <option key={time} value={time}>
                           {time}
                         </option>
                       ))}
                     </Select>
-                    <FormMessage>{errors.preferredStartTime?.message}</FormMessage>
+                    <FormMessage>
+                      {errors.preferredStartTime?.message}
+                    </FormMessage>
                   </FormField>
                 </div>
 
@@ -428,7 +488,10 @@ function BookingFormContent() {
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15].map((num) => (
                       <option key={num} value={num}>
-                        {num} {num === 1 ? "Person (Only Client)" : "People (Group / Bridal Party)"}
+                        {num}{" "}
+                        {num === 1
+                          ? "Person (Only Client)"
+                          : "People (Group / Bridal Party)"}
                       </option>
                     ))}
                   </Select>
@@ -449,7 +512,10 @@ function BookingFormContent() {
                 <div className="rounded-xl border border-[var(--color-sand)] bg-[var(--color-sand)]/20 p-4 flex items-start gap-3 text-xs text-[var(--color-muted)]">
                   <MapPin className="h-5 w-5 text-[var(--color-rose)] shrink-0 mt-0.5" />
                   <p>
-                    <strong>Traveling Artist Model:</strong> All sessions are conducted on-location. The exact travel fee will be calculated based on this address and specified on your personalized quotation.
+                    <strong>Traveling Artist Model:</strong> All sessions are
+                    conducted on-location. The exact travel fee will be
+                    calculated based on this address and specified on your
+                    personalized quotation.
                   </p>
                 </div>
               </div>
@@ -463,7 +529,8 @@ function BookingFormContent() {
                     Step 3: Contact & Personalization
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-1">
-                    Your contact info is used strictly to coordinate your event and send your quotation.
+                    Your contact info is used strictly to coordinate your event
+                    and send your quotation.
                   </p>
                 </div>
 
@@ -501,7 +568,9 @@ function BookingFormContent() {
                 </FormField>
 
                 <FormField>
-                  <FormLabel>Special Notes or Outfit Details (Optional)</FormLabel>
+                  <FormLabel>
+                    Special Notes or Outfit Details (Optional)
+                  </FormLabel>
                   <Textarea
                     placeholder="Mention outfit colors, jewelry style, skin sensitivities, or lighting conditions (daylight/evening banquet)..."
                     rows={3}
@@ -514,7 +583,9 @@ function BookingFormContent() {
                 <div className="rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 flex items-start gap-3 text-xs text-[var(--color-muted)]">
                   <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <p>
-                    <strong>No Account Required:</strong> You will not need to remember a password. We track your booking securely via your unique reference and verified phone number.
+                    <strong>No Account Required:</strong> You will not need to
+                    remember a password. We track your booking securely via your
+                    unique reference and verified phone number.
                   </p>
                 </div>
               </div>
@@ -528,7 +599,8 @@ function BookingFormContent() {
                     Step 4: Review Your Booking Inquiry
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-1">
-                    Please review your request before submitting. Rumsha will review and issue your quote.
+                    Please review your request before submitting. Rumsha will
+                    review and issue your quote.
                   </p>
                 </div>
 
@@ -551,26 +623,39 @@ function BookingFormContent() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[var(--color-ink)]">
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-[var(--color-rose)]" />
-                      <span><strong>Date:</strong> {formValues.eventDate}</span>
+                      <span>
+                        <strong>Date:</strong> {formValues.eventDate}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4 text-[var(--color-rose)]" />
-                      <span><strong>Time:</strong> {formValues.preferredStartTime}</span>
+                      <span>
+                        <strong>Time:</strong> {formValues.preferredStartTime}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Users className="h-4 w-4 text-[var(--color-rose)]" />
-                      <span><strong>Party:</strong> {formValues.peopleCount} person(s)</span>
+                      <span>
+                        <strong>Party:</strong> {formValues.peopleCount}{" "}
+                        person(s)
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Phone className="h-4 w-4 text-[var(--color-rose)]" />
-                      <span><strong>Contact:</strong> {formValues.phone}</span>
+                      <span>
+                        <strong>Contact:</strong> {formValues.phone}
+                      </span>
                     </div>
                   </div>
 
                   <div className="border-t border-[var(--color-line)] pt-3 text-xs text-[var(--color-muted)] space-y-1">
-                    <p><strong>Venue:</strong> {formValues.eventAddress}</p>
+                    <p>
+                      <strong>Venue:</strong> {formValues.eventAddress}
+                    </p>
                     {formValues.customerNotes && (
-                      <p><strong>Notes:</strong> {formValues.customerNotes}</p>
+                      <p>
+                        <strong>Notes:</strong> {formValues.customerNotes}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -582,7 +667,10 @@ function BookingFormContent() {
                     <span>Inquiry Disclaimer</span>
                   </div>
                   <p>
-                    Submitting this form creates an on-location booking request. Your date is locked only after you receive Rumsha&apos;s quotation with travel fees and submit the verified advance payment.
+                    Submitting this form creates an on-location booking request.
+                    Your date is locked only after you receive Rumsha&apos;s
+                    quotation with travel fees and submit the verified advance
+                    payment.
                   </p>
                 </div>
               </div>

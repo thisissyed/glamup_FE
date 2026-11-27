@@ -19,10 +19,31 @@ export interface LoginResponse {
 }
 
 export async function loginArtist(credentials: LoginRequest): Promise<LoginResponse> {
-  return apiRequest<LoginResponse>(API_ENDPOINTS.auth.login, {
+  const customCreds = credentials as LoginRequest & { secret?: string };
+  const payload = {
+    ...credentials,
+    secret: credentials.password || customCreds.secret,
+  };
+
+  const raw = await apiRequest<Record<string, unknown>>(API_ENDPOINTS.auth.login, {
     method: "POST",
-    body: credentials,
+    body: payload,
   });
+
+  const rawUser = raw?.user as UserSession | undefined;
+  const rawAdmin = raw?.admin as { id?: string; email?: string } | undefined;
+
+  const user: UserSession = rawUser || {
+    id: rawAdmin?.id || "admin-owner",
+    email: credentials.email || "rumsha@glamup.com",
+    name: "Rumsha",
+    role: "artist",
+  };
+
+  return {
+    user,
+    token: typeof raw?.token === "string" ? raw.token : undefined,
+  };
 }
 
 export async function logoutArtist(): Promise<void> {
@@ -33,9 +54,24 @@ export async function logoutArtist(): Promise<void> {
 
 export async function getAuthSession(): Promise<UserSession | null> {
   try {
-    return await apiRequest<UserSession>(API_ENDPOINTS.auth.session, {
+    const raw = await apiRequest<Record<string, unknown>>(API_ENDPOINTS.auth.session, {
       method: "GET",
     });
+
+    if (!raw) return null;
+    if (raw.authenticated) {
+      const rawUser = raw.user as UserSession | undefined;
+      const rawAdmin = raw.admin as { id?: string; email?: string } | undefined;
+      return (
+        rawUser || {
+          id: rawAdmin?.id || "admin-owner",
+          email: "rumsha@glamup.com",
+          name: "Rumsha",
+          role: "artist",
+        }
+      );
+    }
+    return (raw.user as UserSession) || (raw as unknown as UserSession);
   } catch {
     return null;
   }

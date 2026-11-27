@@ -159,6 +159,14 @@
   - [x] Run `npm run lint`
   - [x] Run `npm run test`
   - [x] Run `npm run build`
-- [ ] **6.4 User Review & Approval**
+- [x] **6.4 Backend API Integration & Live Verification**
+  - [x] Configure `.env.local` with `NEXT_PUBLIC_API_BASE_URL`
+  - [x] Integrate standard `{ data, meta }` response unwrapping in `client.ts`
+  - [x] Support nested error detail normalization in `errors.ts`
+  - [x] Implement guest access token persistence and Authorization header transmission in `booking.service.ts`
+  - [x] Implement artist owner secret authentication in `auth.service.ts`
+  - [x] Wire live dashboard overview, quotation creation, and payment verification in `dashboard.service.ts`
+  - [x] Verify live E2E lifecycle (Services → Booking → Quotation → Payment Claim → Payment Verification → Confirmed)
+- [ ] **6.5 User Review & Approval**
   - [ ] Present completed Milestone for user inspection
   - [ ] Await explicit command before creating any Git commit

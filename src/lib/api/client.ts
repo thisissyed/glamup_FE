@@ -95,5 +95,14 @@ export async function apiRequest<T>(
     throw new ApiException(normalized);
   }
 
+  // If backend wraps payload in standard { data: ..., meta: ... } envelope, unwrap data
+  if (
+    responseData !== null &&
+    typeof responseData === "object" &&
+    "data" in responseData
+  ) {
+    return (responseData as { data: T }).data;
+  }
+
   return responseData as T;
 }
