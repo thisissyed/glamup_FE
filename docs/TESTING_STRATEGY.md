@@ -70,7 +70,7 @@
 - Playwright runs on merge to main
 - Security scan (npm audit, secret detection)
 - Lighthouse CI on build
-- Deploy to Vercel on successful push
+- (Do not do this) Deploy to Vercel on successful push
 
 ## 5. Quality Gates
 
