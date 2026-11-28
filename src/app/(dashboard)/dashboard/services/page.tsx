@@ -1,64 +1,123 @@
 "use client";
 
 import React, { useState } from "react";
-import { Clock, Plus, Edit2, Power } from "lucide-react";
+import { Clock, Plus, Edit2, Power, Trash2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, FormLabel } from "@/components/forms/form-field";
 import { Dialog } from "@/components/ui/dialog";
-import { usePublicServices } from "@/features/services/hooks/usePublicServices";
-import { useToggleServiceActive } from "@/features/dashboard/hooks/useDashboard";
-import { PublicService } from "@/types/api";
-
-const DEMO_SERVICES: PublicService[] = [
-  {
-    id: "bridal-signature",
-    name: "Bridal Signature Artistry",
-    description: "Full bridal transformation, skin prep, luxury lashes, dupatta draping, and touch-up kit.",
-    durationMinutes: 180,
-    displayPrice: "15,000",
-    currency: "INR",
-  },
-  {
-    id: "engagement-reception",
-    name: "Engagement & Reception Glam",
-    description: "Luminous, radiant beauty designed for evening lighting and celebration wear.",
-    durationMinutes: 120,
-    displayPrice: "10,000",
-    currency: "INR",
-  },
-  {
-    id: "party-editorial",
-    name: "Party & Occasion Makeup",
-    description: "Tailored glam for bridesmaids, family members, or milestone celebrations.",
-    durationMinutes: 75,
-    displayPrice: "5,500",
-    currency: "INR",
-  },
-];
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/empty-state";
+import {
+  useAdminServices,
+  useCreateService,
+  useUpdateService,
+  useDeleteService,
+  useToggleServiceActive,
+} from "@/features/dashboard/hooks/useDashboard";
+import { AdminService } from "@/types/api";
 
 export default function ServicesManagementPage() {
-  const { data: remoteServices } = usePublicServices();
+  const { data: services, isLoading, isError, error } = useAdminServices();
+  const createMutation = useCreateService();
+  const updateMutation = useUpdateService();
+  const deleteMutation = useDeleteService();
   const toggleMutation = useToggleServiceActive();
 
-  const [services] = useState<PublicService[]>(
-    remoteServices && remoteServices.length > 0 ? remoteServices : DEMO_SERVICES
-  );
-  const [activeStatusMap, setActiveStatusMap] = useState<Record<string, boolean>>({
-    "bridal-signature": true,
-    "engagement-reception": true,
-    "party-editorial": true,
-  });
-
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editingService, setEditingService] = useState<PublicService | null>(null);
+  const [editingService, setEditingService] = useState<AdminService | null>(null);
 
-  const handleToggleActive = (id: string) => {
-    const current = activeStatusMap[id] ?? true;
-    setActiveStatusMap((prev) => ({ ...prev, [id]: !current }));
-    toggleMutation.mutate({ serviceId: id, isActive: !current });
+  // Form states
+  const [formName, setFormName] = useState("");
+  const [formDuration, setFormDuration] = useState("120");
+  const [formPrice, setFormPrice] = useState("10000");
+  const [formDesc, setFormDesc] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const openCreateModal = () => {
+    setEditingService(null);
+    setFormName("");
+    setFormDuration("120");
+    setFormPrice("10000");
+    setFormDesc("");
+    setFormError(null);
+    setEditModalOpen(true);
   };
+
+  const openEditModal = (svc: AdminService) => {
+    setEditingService(svc);
+    setFormName(svc.name);
+    setFormDuration(String(svc.durationMinutes));
+    setFormPrice(String(svc.basePrice));
+    setFormDesc(svc.description || "");
+    setFormError(null);
+    setEditModalOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!formName.trim() || formName.trim().length < 2) {
+      setFormError("Service name must be at least 2 characters.");
+      return;
+    }
+
+    const durationNum = parseInt(formDuration, 10);
+    if (isNaN(durationNum) || durationNum < 15) {
+      setFormError("Duration must be at least 15 minutes.");
+      return;
+    }
+
+    const priceNum = parseFloat(formPrice);
+    if (isNaN(priceNum) || priceNum < 0) {
+      setFormError("Base price must be a valid non-negative number.");
+      return;
+    }
+
+    try {
+      if (editingService) {
+        await updateMutation.mutateAsync({
+          serviceId: editingService.id,
+          payload: {
+            name: formName.trim(),
+            description: formDesc.trim(),
+            durationMinutes: durationNum,
+            basePrice: priceNum,
+          },
+        });
+      } else {
+        await createMutation.mutateAsync({
+          name: formName.trim(),
+          description: formDesc.trim(),
+          durationMinutes: durationNum,
+          basePrice: priceNum,
+          isActive: true,
+        });
+      }
+      setEditModalOpen(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to save service.";
+      setFormError(msg);
+    }
+  };
+
+  const handleToggle = (svc: AdminService) => {
+    toggleMutation.mutate({
+      serviceId: svc.id,
+      isActive: !svc.isActive,
+    });
+  };
+
+  const handleDelete = async (svc: AdminService) => {
+    if (confirm(`Are you sure you want to delete or deactivate "${svc.name}"?`)) {
+      try {
+        await deleteMutation.mutateAsync(svc.id);
+      } catch (err) {
+        alert(err instanceof Error ? err.message : "Failed to delete service.");
+      }
+    }
+  };
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
     <div className="space-y-8">
@@ -79,10 +138,7 @@ export default function ServicesManagementPage() {
         <Button
           variant="primary"
           size="md"
-          onClick={() => {
-            setEditingService(null);
-            setEditModalOpen(true);
-          }}
+          onClick={openCreateModal}
           className="gap-2 shadow-sm"
         >
           <Plus className="h-4 w-4" />
@@ -90,18 +146,35 @@ export default function ServicesManagementPage() {
         </Button>
       </div>
 
-      {/* Services List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {services.map((svc) => {
-          const isActive = activeStatusMap[svc.id] ?? true;
-
-          return (
+      {/* Loading & Error States */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-48 rounded-3xl w-full" />
+          ))}
+        </div>
+      ) : isError ? (
+        <div className="p-6 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-3">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <span>Error loading services: {error?.message || "Please try again later."}</span>
+        </div>
+      ) : !services || services.length === 0 ? (
+        <EmptyState
+          title="No Services Configured"
+          description="Create your first artistry service to make it available for booking and public display."
+          actionLabel="Add Service Now"
+          onAction={openCreateModal}
+        />
+      ) : (
+        /* Services List */
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {services.map((svc) => (
             <div
               key={svc.id}
               className={`rounded-3xl border p-6 transition-all flex flex-col justify-between ${
-                isActive
+                svc.isActive
                   ? "border-[var(--color-line)] bg-[var(--color-surface)] shadow-sm"
-                  : "border-[var(--color-line)]/50 bg-[var(--color-sand)]/10 opacity-70"
+                  : "border-[var(--color-line)]/50 bg-[var(--color-sand)]/15 opacity-70"
               }`}
             >
               <div className="space-y-4">
@@ -113,17 +186,17 @@ export default function ServicesManagementPage() {
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                      isActive
+                      svc.isActive
                         ? "bg-emerald-100 text-emerald-800"
                         : "bg-gray-200 text-gray-700"
                     }`}
                   >
-                    {isActive ? "Active" : "Inactive"}
+                    {svc.isActive ? "Active" : "Inactive"}
                   </span>
                 </div>
 
-                <p className="text-xs text-[var(--color-muted)] leading-relaxed">
-                  {svc.description}
+                <p className="text-xs text-[var(--color-muted)] leading-relaxed min-h-[2.5rem]">
+                  {svc.description || "No description provided."}
                 </p>
 
                 <div className="flex items-center gap-4 text-xs pt-1">
@@ -132,31 +205,43 @@ export default function ServicesManagementPage() {
                     <span>{svc.durationMinutes} minutes</span>
                   </div>
                   <div className="flex items-center gap-1 font-bold text-[var(--color-ink)]">
-                    <span>Base: ₹{svc.displayPrice}</span>
+                    <span>Base: ₹{svc.displayPrice || svc.basePrice}</span>
                   </div>
                 </div>
               </div>
 
               {/* Actions */}
               <div className="flex items-center justify-between border-t border-[var(--color-line)] pt-4 mt-6">
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(svc.id)}
-                  className={`text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-                    isActive ? "text-rose-700 hover:underline" : "text-emerald-700 hover:underline"
-                  }`}
-                >
-                  <Power className="h-3.5 w-3.5" />
-                  <span>{isActive ? "Deactivate" : "Activate"}</span>
-                </button>
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    disabled={toggleMutation.isPending}
+                    onClick={() => handleToggle(svc)}
+                    className={`text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      svc.isActive
+                        ? "text-rose-700 hover:underline"
+                        : "text-emerald-700 hover:underline"
+                    }`}
+                  >
+                    <Power className="h-3.5 w-3.5" />
+                    <span>{svc.isActive ? "Deactivate" : "Activate"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={deleteMutation.isPending}
+                    onClick={() => handleDelete(svc)}
+                    className="text-xs text-red-600 hover:underline flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete</span>
+                  </button>
+                </div>
 
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    setEditingService(svc);
-                    setEditModalOpen(true);
-                  }}
+                  onClick={() => openEditModal(svc)}
                   className="gap-1.5 text-xs"
                 >
                   <Edit2 className="h-3 w-3" />
@@ -164,9 +249,9 @@ export default function ServicesManagementPage() {
                 </Button>
               </div>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Edit/Create Modal */}
       <Dialog
@@ -184,21 +269,39 @@ export default function ServicesManagementPage() {
             </p>
           </div>
 
+          {formError && (
+            <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
+
           <div className="space-y-4">
             <FormField>
               <FormLabel required>Service Title</FormLabel>
-              <Input defaultValue={editingService?.name || ""} placeholder="e.g. Bridal Reception Glam" />
+              <Input
+                value={formName}
+                onChange={(e) => setFormName(e.target.value)}
+                placeholder="e.g. Bridal Reception Glam"
+              />
             </FormField>
 
             <div className="grid grid-cols-2 gap-4">
               <FormField>
                 <FormLabel required>Duration (Minutes)</FormLabel>
-                <Input type="number" defaultValue={editingService?.durationMinutes || 120} />
+                <Input
+                  type="number"
+                  value={formDuration}
+                  onChange={(e) => setFormDuration(e.target.value)}
+                />
               </FormField>
 
               <FormField>
                 <FormLabel required>Base Price (₹)</FormLabel>
-                <Input defaultValue={editingService?.displayPrice || "10000"} />
+                <Input
+                  value={formPrice}
+                  onChange={(e) => setFormPrice(e.target.value)}
+                />
               </FormField>
             </div>
 
@@ -206,23 +309,27 @@ export default function ServicesManagementPage() {
               <FormLabel>Description & Inclusions</FormLabel>
               <Textarea
                 rows={3}
-                defaultValue={editingService?.description || ""}
+                value={formDesc}
+                onChange={(e) => setFormDesc(e.target.value)}
                 placeholder="Include details about lashes, skin prep, and touch-up kit..."
               />
             </FormField>
           </div>
 
           <div className="flex justify-end gap-3 pt-3 border-t border-[var(--color-line)]">
-            <Button variant="outline" onClick={() => setEditModalOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setEditModalOpen(false)}
+              disabled={isSaving}
+            >
               Cancel
             </Button>
             <Button
               variant="primary"
-              onClick={() => {
-                setEditModalOpen(false);
-              }}
+              disabled={isSaving}
+              onClick={handleSave}
             >
-              Save Service
+              {isSaving ? "Saving..." : "Save Service"}
             </Button>
           </div>
         </div>

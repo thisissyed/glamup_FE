@@ -53,8 +53,8 @@ export default function ServicesPage() {
   const router = useRouter();
   const { data: remoteServices, isLoading } = usePublicServices();
 
-  const services = (remoteServices && remoteServices.length > 0)
-    ? remoteServices
+  const services = remoteServices
+    ? remoteServices.filter((s) => s.isActive !== false)
     : FALLBACK_SERVICES;
 
   return (

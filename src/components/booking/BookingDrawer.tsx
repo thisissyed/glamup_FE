@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useActionState } from "react";
 import { useBookingDrawer } from "@/components/providers/BookingDrawerContext";
 import { ATELIER_SERVICES } from "@/lib/services";
+import { usePublicServices } from "@/features/services/hooks/usePublicServices";
 import { BookingCalendar } from "./BookingCalendar";
 import { submitBookingAction } from "@/actions/booking";
 import type { BookingActionResult } from "@/lib/schemas";
@@ -35,10 +36,42 @@ export function BookingDrawer() {
     initialActionState
   );
 
+  const { data: remoteServices } = usePublicServices();
+
+  // Harmonize remote services with atelier presentation, filtering inactive
+  const availableServices =
+    remoteServices && remoteServices.length > 0
+      ? remoteServices
+          .filter((s) => s.isActive !== false)
+          .map((svc, idx) => {
+            const matchedAtelier = ATELIER_SERVICES.find(
+              (a) =>
+                a.id === svc.id ||
+                a.backendId === svc.id ||
+                a.title.toLowerCase().includes(svc.name.toLowerCase())
+            );
+            return {
+              id: svc.id,
+              backendId: svc.id,
+              index: String(idx + 1).padStart(2, "0"),
+              title: svc.name,
+              tagline:
+                svc.description ||
+                matchedAtelier?.tagline ||
+                "Bespoke on-location couture artistry.",
+              priceFormatted: `₹${svc.displayPrice || svc.basePrice || "10,000"}`,
+              durationMinutes: svc.durationMinutes || 120,
+            };
+          })
+      : ATELIER_SERVICES;
+
   // Derive active service
-  const activeServiceId = chosenServiceId || selectedServiceId || ATELIER_SERVICES[0].id;
+  const activeServiceId =
+    chosenServiceId || selectedServiceId || availableServices[0]?.id || ATELIER_SERVICES[0].id;
   const selectedService =
-    ATELIER_SERVICES.find((s) => s.id === activeServiceId) || ATELIER_SERVICES[0];
+    availableServices.find((s) => s.id === activeServiceId) ||
+    availableServices[0] ||
+    ATELIER_SERVICES[0];
 
   // Derive active step
   const isCompleted = formState.success && !!formState.bookingId;
@@ -180,7 +213,7 @@ export function BookingDrawer() {
                 exit={{ opacity: 0, x: -20 }}
                 className="space-y-4"
               >
-                {ATELIER_SERVICES.map((s) => {
+                {availableServices.map((s) => {
                   const isChosen = selectedService.id === s.id;
                   return (
                     <div

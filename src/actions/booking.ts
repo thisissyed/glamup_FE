@@ -53,11 +53,16 @@ export async function submitBookingAction(
   }
 
   // 3. Map serviceId to Backend UUID if available
+  const isUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      serviceId
+    );
   const matchedService = ATELIER_SERVICES.find(
     (s) => s.id === serviceId || s.backendId === serviceId
   );
-  const backendServiceId =
-    matchedService?.backendId || "11111111-1111-1111-1111-111111111111";
+  const backendServiceId = isUuid
+    ? serviceId
+    : matchedService?.backendId || "11111111-1111-1111-1111-111111111111";
 
   // 4. Formulate eventStartsAt in proper local time and convert to ISO
   let eventStartsAt = "";

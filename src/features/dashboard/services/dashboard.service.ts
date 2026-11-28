@@ -6,6 +6,8 @@ import {
   DashboardBooking,
   QuotationView,
   PaymentSummaryView,
+  AdminService,
+  ServicePayload,
 } from "@/types/api";
 
 export interface DashboardOverviewData {
@@ -162,6 +164,59 @@ export async function toggleServiceActive(
     {
       method: "POST",
       body: { isActive },
+    }
+  );
+}
+
+export async function getAdminServices(): Promise<AdminService[]> {
+  const raw = await apiRequest<Record<string, unknown>[]>(API_ENDPOINTS.services.list, {
+    method: "GET",
+  });
+  return raw.map((item) => ({
+    id: String(item.id),
+    businessId: item.businessId || item.business_id ? String(item.businessId || item.business_id) : undefined,
+    name: String(item.name || "Artistry Service"),
+    description: String(item.description || ""),
+    durationMinutes: Number(item.durationMinutes || item.duration_minutes || 120),
+    basePrice: item.basePrice || item.base_price ? Number(item.basePrice || item.base_price) : 0,
+    displayPrice: item.basePrice
+      ? Number(item.basePrice).toLocaleString("en-IN")
+      : item.base_price
+      ? Number(item.base_price).toLocaleString("en-IN")
+      : "10,000",
+    isActive: Boolean(item.isActive ?? item.is_active ?? true),
+    displayOrder: Number(item.displayOrder ?? item.display_order ?? 0),
+    createdAt: item.createdAt || item.created_at ? String(item.createdAt || item.created_at) : undefined,
+    updatedAt: item.updatedAt || item.updated_at ? String(item.updatedAt || item.updated_at) : undefined,
+  }));
+}
+
+export async function createService(
+  payload: ServicePayload
+): Promise<AdminService> {
+  return apiRequest<AdminService>(API_ENDPOINTS.services.create, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export async function updateService(
+  serviceId: string,
+  payload: Partial<ServicePayload>
+): Promise<AdminService> {
+  return apiRequest<AdminService>(API_ENDPOINTS.services.update(serviceId), {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export async function deleteService(
+  serviceId: string
+): Promise<{ success: boolean; message: string }> {
+  return apiRequest<{ success: boolean; message: string }>(
+    API_ENDPOINTS.services.delete(serviceId),
+    {
+      method: "DELETE",
     }
   );
 }

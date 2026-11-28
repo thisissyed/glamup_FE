@@ -1,15 +1,56 @@
 "use client";
 
 import React, { useState } from "react";
-import { ATELIER_SERVICES } from "@/lib/services";
+import { ATELIER_SERVICES, AtelierService } from "@/lib/services";
+import { usePublicServices } from "@/features/services/hooks/usePublicServices";
 import { useBookingDrawer } from "@/components/providers/BookingDrawerContext";
 import { Reveal } from "@/components/ui/Reveal";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight, Plus, Minus, Check, Clock } from "lucide-react";
 
 export function ServicesAccordion() {
-  const [expandedId, setExpandedId] = useState<string | null>("bridal-couture");
+  const { data: remoteServices } = usePublicServices();
   const { openDrawer } = useBookingDrawer();
+
+  // Harmonize remote services with atelier presentation (only active services)
+  const displayServices: AtelierService[] =
+    remoteServices && remoteServices.length > 0
+      ? remoteServices
+          .filter((s) => s.isActive !== false)
+          .map((svc, idx) => {
+          const matchedAtelier = ATELIER_SERVICES.find(
+            (a) =>
+              a.backendId === svc.id ||
+              a.id === svc.id ||
+              a.title.toLowerCase().includes(svc.name.toLowerCase())
+          );
+
+          return {
+            id: svc.id,
+            backendId: svc.id,
+            index: String(idx + 1).padStart(2, "0"),
+            title: svc.name,
+            tagline:
+              svc.description ||
+              matchedAtelier?.tagline ||
+              "Bespoke on-location couture artistry tailored to your occasion.",
+            durationMinutes: svc.durationMinutes || 120,
+            priceFormatted: `₹${svc.displayPrice || svc.basePrice || "10,000"}`,
+            basePrice: Number(svc.basePrice || 10000),
+            inclusions: matchedAtelier?.inclusions || [
+              "Comprehensive pre-event skin diagnostic & cellular hydration",
+              "Bespoke long-wear luminous base sculpting",
+              "Precision eye & contour balance tailored to your attire",
+              "Signature touch-up essentials kit included",
+            ],
+            description: svc.description || matchedAtelier?.description || "",
+          };
+        })
+      : ATELIER_SERVICES;
+
+  const [expandedId, setExpandedId] = useState<string | null>(
+    displayServices[0]?.id || null
+  );
 
   const toggleAccordion = (id: string) => {
     setExpandedId(expandedId === id ? null : id);
@@ -36,7 +77,7 @@ export function ServicesAccordion() {
 
         {/* Full-width Horizontal Editorial Accordion Rows */}
         <div className="divide-y divide-[var(--color-hairline)] border-t border-b border-[var(--color-hairline)]">
-          {ATELIER_SERVICES.map((service) => {
+          {displayServices.map((service) => {
             const isExpanded = expandedId === service.id;
 
             return (

@@ -22,8 +22,10 @@ describe("Public Services and Portfolio API Integration", () => {
         name: "Bridal Artistry",
         description: "Full bridal glam",
         durationMinutes: 180,
+        basePrice: undefined,
         displayPrice: "15000",
         currency: "INR" as const,
+        isActive: true,
       },
     ];
 

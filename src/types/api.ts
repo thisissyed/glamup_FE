@@ -17,7 +17,33 @@ export interface PublicService {
   description: string | null;
   durationMinutes: number;
   displayPrice?: string | null;
+  basePrice?: string | number;
   currency: CurrencyCode;
+  isActive?: boolean;
+}
+
+export interface AdminService {
+  id: UUID;
+  businessId?: UUID;
+  name: string;
+  description: string;
+  durationMinutes: number;
+  basePrice: string | number;
+  displayPrice?: string;
+  isActive: boolean;
+  prepBufferMinutes?: number;
+  cleanupBufferMinutes?: number;
+  displayOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ServicePayload {
+  name: string;
+  description?: string;
+  durationMinutes: number;
+  basePrice: number | string;
+  isActive?: boolean;
 }
 
 export interface PortfolioItem {

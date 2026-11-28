@@ -10,14 +10,20 @@ import {
   verifyPaymentClaim,
   rejectPaymentClaim,
   toggleServiceActive,
+  getAdminServices,
+  createService,
+  updateService,
+  deleteService,
   CreateQuotationPayload,
 } from "../services/dashboard.service";
+import { ServicePayload } from "@/types/api";
 
 export const DASHBOARD_KEYS = {
   overview: ["dashboard-overview"] as const,
   requests: (params?: unknown) => ["dashboard-requests", params] as const,
   bookings: (params?: unknown) => ["dashboard-bookings", params] as const,
   bookingDetail: (id: string) => ["dashboard-booking-detail", id] as const,
+  services: ["admin-services"] as const,
 };
 
 export function useDashboardOverview() {
@@ -107,6 +113,52 @@ export function useToggleServiceActive() {
     mutationFn: ({ serviceId, isActive }: { serviceId: string; isActive: boolean }) =>
       toggleServiceActive(serviceId, isActive),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.services });
+      queryClient.invalidateQueries({ queryKey: ["public-services"] });
+    },
+  });
+}
+
+export function useAdminServices() {
+  return useQuery({
+    queryKey: DASHBOARD_KEYS.services,
+    queryFn: getAdminServices,
+    staleTime: 1000 * 5, // 5s for reactive admin updates
+  });
+}
+
+export function useCreateService() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: ServicePayload) => createService(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.services });
+      queryClient.invalidateQueries({ queryKey: ["public-services"] });
+    },
+  });
+}
+
+export function useUpdateService() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ serviceId, payload }: { serviceId: string; payload: Partial<ServicePayload> }) =>
+      updateService(serviceId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.services });
+      queryClient.invalidateQueries({ queryKey: ["public-services"] });
+    },
+  });
+}
+
+export function useDeleteService() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (serviceId: string) => deleteService(serviceId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.services });
       queryClient.invalidateQueries({ queryKey: ["public-services"] });
     },
   });

@@ -10,7 +10,7 @@ export function usePublicServices() {
   return useQuery<PublicService[], Error>({
     queryKey: PUBLIC_SERVICES_QUERY_KEY,
     queryFn: getPublicServices,
-    staleTime: 1000 * 60 * 10, // 10 minutes cache
+    staleTime: 1000 * 10, // 10 seconds cache for reactive synchronization
     retry: 1,
   });
 }
