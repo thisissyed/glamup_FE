@@ -114,9 +114,9 @@ export function BookingCalendar({
               type="button"
               disabled={disabled}
               onClick={() => onSelectDate(cellDateStr)}
-              className={`h-9 w-full rounded-full flex items-center justify-center transition-all cursor-pointer ${
+              className={`h-9 w-full rounded-full flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${
                 isSelected
-                  ? "bg-[var(--color-maroon)] text-[var(--color-alabaster)] font-medium shadow-sm"
+                  ? "bg-[var(--color-maroon)] text-[var(--color-alabaster)] font-medium shadow-[var(--shadow-glow-sm)]"
                   : disabled
                   ? "text-[var(--color-maroon)]/20 cursor-not-allowed line-through"
                   : "text-[var(--color-maroon)] hover:bg-[var(--color-sand)] font-light"
@@ -140,7 +140,7 @@ export function BookingCalendar({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
             {availableSlots.length > 0 ? (
               availableSlots.map((slot) => {
                 const isSlotSelected = selectedSlot === slot.time;
@@ -150,9 +150,9 @@ export function BookingCalendar({
                     type="button"
                     disabled={!slot.isAvailable}
                     onClick={() => onSelectSlot(slot.time)}
-                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    className={`p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer select-none active:scale-[0.98] ${
                       isSlotSelected
-                        ? "border-[var(--color-maroon)] bg-[var(--color-maroon)] text-[var(--color-alabaster)] shadow-sm"
+                        ? "border-[var(--color-maroon)] bg-[var(--color-maroon)] text-[var(--color-alabaster)] shadow-[var(--shadow-glow-sm)]"
                         : slot.isAvailable
                         ? "border-[var(--color-hairline)] bg-[var(--color-sand)]/50 text-[var(--color-maroon)] hover:border-[var(--color-maroon)]/50"
                         : "border-[var(--color-hairline-light)] bg-transparent text-[var(--color-maroon)]/30 cursor-not-allowed opacity-50"
@@ -160,7 +160,7 @@ export function BookingCalendar({
                   >
                     <p className="font-sans text-xs font-medium">{slot.time}</p>
                     <p
-                      className={`text-[10px] ${
+                      className={`text-[9px] sm:text-[10px] ${
                         isSlotSelected
                           ? "text-[var(--color-sand)]"
                           : "text-[var(--color-maroon)]/60"
@@ -172,7 +172,7 @@ export function BookingCalendar({
                 );
               })
             ) : (
-              <p className="text-xs text-[var(--color-maroon)]/60 col-span-3">
+              <p className="text-xs text-[var(--color-maroon)]/60 col-span-2 sm:col-span-3">
                 No slots available on this date. Please select another day.
               </p>
             )}

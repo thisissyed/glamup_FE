@@ -8,6 +8,9 @@ import {
   PaymentSummaryView,
   AdminService,
   ServicePayload,
+  FeaturedReel,
+  ReelPayload,
+  PortfolioItem,
 } from "@/types/api";
 
 export interface DashboardOverviewData {
@@ -215,6 +218,141 @@ export async function deleteService(
 ): Promise<{ success: boolean; message: string }> {
   return apiRequest<{ success: boolean; message: string }>(
     API_ENDPOINTS.services.delete(serviceId),
+    {
+      method: "DELETE",
+    }
+  );
+}
+
+// -------------------------------------------------------------
+// REELS MANAGEMENT
+// -------------------------------------------------------------
+
+export async function getAdminReels(): Promise<FeaturedReel[]> {
+  const raw = await apiRequest<Record<string, unknown>[]>(
+    API_ENDPOINTS.reels.list,
+    {
+      method: "GET",
+    }
+  );
+  return raw.map((item) => ({
+    id: String(item.id),
+    businessId: item.businessId || item.business_id ? String(item.businessId || item.business_id) : undefined,
+    title: String(item.title || "Featured Reel"),
+    lookCategory: String(item.lookCategory || item.look_category || "Bridal Glam"),
+    instagramUrl: String(item.instagramUrl || item.instagram_url || ""),
+    thumbnailUrl: String(item.thumbnailUrl || item.thumbnail_url || ""),
+    videoPreviewUrl: item.videoPreviewUrl || item.video_preview_url ? String(item.videoPreviewUrl || item.video_preview_url) : null,
+    viewCountRaw: Number(item.viewCountRaw || item.view_count_raw || 1000000),
+    viewCountDisplay: String(item.viewCountDisplay || item.view_count_display || "1M"),
+    audioTitle: item.audioTitle || item.audio_title ? String(item.audioTitle || item.audio_title) : null,
+    captionSnippet: item.captionSnippet || item.caption_snippet ? String(item.captionSnippet || item.caption_snippet) : null,
+    displayOrder: Number(item.displayOrder || item.display_order || 0),
+    isFeatured: Boolean(item.isFeatured ?? item.is_featured ?? true),
+    isActive: Boolean(item.isActive ?? item.is_active ?? true),
+    createdAt: item.createdAt || item.created_at ? String(item.createdAt || item.created_at) : undefined,
+    updatedAt: item.updatedAt || item.updated_at ? String(item.updatedAt || item.updated_at) : undefined,
+  }));
+}
+
+export async function createReel(payload: ReelPayload): Promise<FeaturedReel> {
+  return apiRequest<FeaturedReel>(API_ENDPOINTS.reels.create, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export async function updateReel(
+  reelId: string,
+  payload: Partial<ReelPayload>
+): Promise<FeaturedReel> {
+  return apiRequest<FeaturedReel>(API_ENDPOINTS.reels.update(reelId), {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export async function toggleReelActive(
+  reelId: string,
+  isActive: boolean
+): Promise<{ success: boolean; id: string; isActive: boolean }> {
+  return apiRequest<{ success: boolean; id: string; isActive: boolean }>(
+    API_ENDPOINTS.reels.toggleActive(reelId),
+    {
+      method: "POST",
+      body: { isActive },
+    }
+  );
+}
+
+export async function deleteReel(
+  reelId: string
+): Promise<{ success: boolean; message: string }> {
+  return apiRequest<{ success: boolean; message: string }>(
+    API_ENDPOINTS.reels.delete(reelId),
+    {
+      method: "DELETE",
+    }
+  );
+}
+
+// -------------------------------------------------------------
+// PORTFOLIO / GALLERY MANAGEMENT
+// -------------------------------------------------------------
+
+export async function getAdminPortfolio(): Promise<PortfolioItem[]> {
+  const raw = await apiRequest<Record<string, unknown>[]>(
+    API_ENDPOINTS.portfolio.list,
+    {
+      method: "GET",
+    }
+  );
+  return raw.map((item) => ({
+    id: String(item.id),
+    title: String(item.title || "Artistry Look"),
+    description: item.description ? String(item.description) : null,
+    category: String(item.category || "portfolio"),
+    mediaType: String(item.mime_type || item.mimeType || "").startsWith("video/") ? "video" : "image",
+    mimeType: item.mime_type || item.mimeType ? String(item.mime_type || item.mimeType) : undefined,
+    publicUrl: String(item.public_url || item.publicUrl || ""),
+    thumbnailUrl: item.thumbnail_url || item.thumbnailUrl ? String(item.thumbnail_url || item.thumbnailUrl) : null,
+    width: item.width ? Number(item.width) : null,
+    height: item.height ? Number(item.height) : null,
+    durationSeconds: item.duration_seconds || item.durationSeconds ? Number(item.duration_seconds || item.durationSeconds) : null,
+    altText: String(item.title || "Makeup transformation"),
+    isPublished: Boolean(item.is_published ?? item.isPublished ?? false),
+    consentGiven: Boolean(item.consent_given ?? item.consentGiven ?? false),
+  }));
+}
+
+export async function createPortfolioItem(payload: {
+  title: string;
+  description?: string;
+  category: string;
+  mimeType: string;
+  publicUrl: string;
+  thumbnailUrl?: string;
+  fileSizeBytes?: number;
+  width?: number;
+  height?: number;
+  durationSeconds?: number;
+  displayOrder?: number;
+  consentGiven: boolean;
+}): Promise<PortfolioItem> {
+  return apiRequest<PortfolioItem>(API_ENDPOINTS.portfolio.create, {
+    method: "POST",
+    body: {
+      fileSizeBytes: 1000000,
+      ...payload,
+    },
+  });
+}
+
+export async function deletePortfolioItem(
+  contentId: string
+): Promise<{ success: boolean; message: string }> {
+  return apiRequest<{ success: boolean; message: string }>(
+    API_ENDPOINTS.portfolio.delete(contentId),
     {
       method: "DELETE",
     }

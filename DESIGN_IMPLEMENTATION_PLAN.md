@@ -229,8 +229,8 @@ flowchart TD
 - **Hairline Footer:**
   - Top divider: 1px hairline border.
   - Studio Coordinates: Bandra West, Mumbai & Global Destination Availability.
-  - Direct Concierge: `concierge@aanyarao.com` · `+91 98200 00000`.
-  - Social Links: Instagram (`@aanyaraoatelier`), Vogue Archive, Pinterest.
+  - Direct Concierge: `concierge@Rumsharao.com` · `+91 98200 00000`.
+  - Social Links: Instagram (`@Rumsharaoatelier`), Vogue Archive, Pinterest.
   - Copyright, Terms of Artistry, and Privacy Policy.
 
 ---

@@ -26,13 +26,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://aanyaraoatelier.com"),
+  metadataBase: new URL("https://Rumsharaoatelier.com"),
   title: {
     default: "lampup wit Rumsha | Haute Couture Beauty & Editorial Artistry",
     template: "%s | lampup wit Rumsha",
   },
   description:
-    "Haute couture bridal artistry, editorial runways, and private masterclasses by Aanya Rao. Celebrating organic radiance, bone structure, and bespoke beauty.",
+    "Haute couture bridal artistry, editorial runways, and private masterclasses by Rumsha Rao. Celebrating organic radiance, bone structure, and bespoke beauty.",
   keywords: [
     "lampup wit Rumsha",
     "couture bridal makeup",
@@ -42,8 +42,8 @@ export const metadata: Metadata = {
     "high fashion makeup artist Mumbai Paris",
     "quiet luxury makeup",
   ],
-  authors: [{ name: "Aanya Rao", url: "https://aanyaraoatelier.com" }],
-  creator: "Aanya Rao",
+  authors: [{ name: "Rumsha Rao", url: "https://Rumsharaoatelier.com" }],
+  creator: "Rumsha Rao",
   publisher: "lampup wit Rumsha",
   formatDetection: {
     email: false,
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://aanyaraoatelier.com",
+    url: "https://Rumsharaoatelier.com",
     title: "lampup wit Rumsha | Haute Couture Beauty & Editorial Artistry",
     description:
       "Haute couture bridal artistry, editorial runways, and private masterclasses celebrating organic radiance.",

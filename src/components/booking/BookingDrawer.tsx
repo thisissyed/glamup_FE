@@ -154,17 +154,20 @@ export function BookingDrawer() {
       {/* Backdrop tap to close */}
       <div className="absolute inset-0" onClick={closeDrawer} />
 
-      {/* Slide-Over Drawer Container with 48px Left Radius */}
+      {/* Slide-Over Drawer Container with 48px Left Radius (Bottom-sheet rounded top on mobile) */}
       <motion.div
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-full max-w-xl h-full bg-[var(--color-alabaster)] rounded-l-[3rem] shadow-2xl border-l border-[var(--color-hairline)] flex flex-col z-10 overflow-hidden"
+        className="relative w-full max-w-xl h-full bg-[var(--color-alabaster)] rounded-t-[2rem] sm:rounded-t-none sm:rounded-l-[3rem] shadow-2xl border-l border-[var(--color-hairline)] flex flex-col z-10 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Mobile Pull / Drag Indicator */}
+        <div className="w-12 h-1 bg-[var(--color-maroon)]/20 rounded-full mx-auto mt-3 mb-0 sm:hidden" />
+
         {/* Drawer Header */}
-        <div className="p-8 sm:p-10 pb-6 border-b border-[var(--color-hairline)] flex items-center justify-between">
+        <div className="p-5 sm:p-10 pb-4 sm:pb-6 border-b border-[var(--color-hairline)] flex items-center justify-between">
           <div>
             <span className="font-sans text-[10px] uppercase tracking-[0.25em] text-[var(--color-terracotta)] font-medium">
               Reservation Concierge · Step {currentStep} of 3
@@ -179,7 +182,7 @@ export function BookingDrawer() {
 
           <button
             onClick={closeDrawer}
-            className="p-2.5 rounded-full hover:bg-[var(--color-sand)] text-[var(--color-maroon)] transition-colors cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-full hover:bg-[var(--color-sand)] text-[var(--color-maroon)] transition-colors cursor-pointer"
             aria-label="Close booking drawer"
           >
             <X className="h-5 w-5" />
@@ -202,7 +205,7 @@ export function BookingDrawer() {
         </div>
 
         {/* Scrollable Body Content */}
-        <div className="flex-1 overflow-y-auto p-8 sm:p-10 space-y-6">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-10 space-y-6">
           <AnimatePresence mode="wait">
             {/* STEP 1: SERVICE SELECTION */}
             {currentStep === 1 && (
@@ -523,12 +526,16 @@ export function BookingDrawer() {
                     />
                   </div>
 
-                  {/* Submit Button */}
+                  {/* Submit Button with Premium Glowing Gradient */}
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="w-full rounded-full bg-[var(--color-maroon)] py-4 font-sans text-xs uppercase tracking-[0.2em] text-[var(--color-alabaster)] hover:bg-[var(--color-terracotta)] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="relative overflow-hidden w-full rounded-full btn-premium-gradient animate-glow-pulse py-4 font-sans text-xs uppercase tracking-[0.2em] text-[var(--color-alabaster)] hover:scale-[1.01] active:scale-[0.98] transition-all shadow-[var(--shadow-glow-md)] hover:shadow-[var(--shadow-glow-lg)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 border border-white/20 select-none"
                   >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 -translate-x-full animate-shimmer-sweep bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                    />
                     {isPending ? (
                       <span>Reserving Date with Concierge...</span>
                     ) : (
@@ -594,7 +601,7 @@ export function BookingDrawer() {
                 <button
                   type="button"
                   onClick={closeDrawer}
-                  className="rounded-full border border-[var(--color-maroon)] px-8 py-3 font-sans text-xs uppercase tracking-[0.2em] text-[var(--color-maroon)] hover:bg-[var(--color-maroon)] hover:text-[var(--color-alabaster)] transition-all cursor-pointer"
+                  className="rounded-full border border-[var(--color-maroon)] px-8 py-3 font-sans text-xs uppercase tracking-[0.2em] text-[var(--color-maroon)] hover:bg-[var(--color-maroon)] hover:text-[var(--color-alabaster)] transition-all cursor-pointer active:scale-95"
                 >
                   Return to Atelier Spread
                 </button>
@@ -605,7 +612,7 @@ export function BookingDrawer() {
 
         {/* Drawer Bottom Navigation (For Steps 1 & 2) */}
         {currentStep < 3 && (
-          <div className="p-6 sm:p-8 border-t border-[var(--color-hairline)] flex items-center justify-between">
+          <div className="p-4 sm:p-8 border-t border-[var(--color-hairline)] flex items-center justify-between">
             {currentStep === 2 ? (
               <button
                 type="button"
@@ -613,7 +620,7 @@ export function BookingDrawer() {
                   setSelectedServiceId(null);
                   setUserStep(1);
                 }}
-                className="inline-flex items-center gap-2 font-sans text-xs uppercase tracking-wider text-[var(--color-maroon)]/70 hover:text-[var(--color-maroon)] cursor-pointer"
+                className="inline-flex items-center gap-2 font-sans text-xs uppercase tracking-wider text-[var(--color-maroon)]/70 hover:text-[var(--color-maroon)] cursor-pointer py-2 px-2"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back</span>
@@ -630,7 +637,7 @@ export function BookingDrawer() {
                 else if (currentStep === 2 && selectedDate && selectedSlot)
                   setUserStep(3);
               }}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--color-maroon)] px-6 py-2.5 font-sans text-xs uppercase tracking-[0.18em] text-[var(--color-alabaster)] hover:bg-[var(--color-terracotta)] transition-all disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full btn-premium-gradient px-7 py-3 font-sans text-xs uppercase tracking-[0.18em] text-[var(--color-alabaster)] shadow-[var(--shadow-glow-sm)] hover:shadow-[var(--shadow-glow-md)] transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer active:scale-95"
             >
               <span>Continue</span>
               <ArrowRight className="h-4 w-4" />

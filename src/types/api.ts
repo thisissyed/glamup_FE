@@ -52,12 +52,49 @@ export interface PortfolioItem {
   description: string | null;
   category: string;
   mediaType: "image" | "video";
+  mimeType?: string;
   publicUrl: string;
   thumbnailUrl: string | null;
   width: number | null;
   height: number | null;
   durationSeconds: number | null;
   altText: string | null;
+  isPublished?: boolean;
+  consentGiven?: boolean;
+}
+
+export interface FeaturedReel {
+  id: UUID;
+  businessId?: UUID;
+  title: string;
+  lookCategory: string;
+  instagramUrl: string;
+  thumbnailUrl: string;
+  videoPreviewUrl?: string | null;
+  viewCountRaw: number;
+  viewCountDisplay: string;
+  audioTitle?: string | null;
+  captionSnippet?: string | null;
+  displayOrder: number;
+  isFeatured: boolean;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ReelPayload {
+  title: string;
+  lookCategory?: string;
+  instagramUrl: string;
+  thumbnailUrl: string;
+  videoPreviewUrl?: string;
+  viewCountRaw?: number;
+  viewCountDisplay: string;
+  audioTitle?: string;
+  captionSnippet?: string;
+  displayOrder?: number;
+  isFeatured?: boolean;
+  isActive?: boolean;
 }
 
 export interface CreateBookingRequest {

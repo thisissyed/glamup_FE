@@ -22,6 +22,16 @@
   --color-warning: #94651d;
   --color-danger: #8c3a45;
 
+  /* Premium Glowing Gradients & Luxury Accents */
+  --gradient-premium-maroon: linear-gradient(135deg, #3d0911 0%, #5a121e 38%, #8c3a45 72%, #a84e5b 100%);
+  --gradient-premium-gold: linear-gradient(135deg, #4a0e17 0%, #7c2230 45%, #b57a55 85%, #d8a682 100%);
+  --gradient-glow-radial: radial-gradient(circle at 50% 0%, rgba(216, 166, 130, 0.35), transparent 70%);
+  
+  --shadow-glow-sm: 0 4px 14px -2px rgba(140, 58, 69, 0.35);
+  --shadow-glow-md: 0 8px 25px -4px rgba(140, 58, 69, 0.45), 0 0 15px -2px rgba(74, 14, 23, 0.25);
+  --shadow-glow-lg: 0 12px 35px -4px rgba(140, 58, 69, 0.55), 0 0 30px -4px rgba(74, 14, 23, 0.35);
+  --shadow-glow-gold: 0 8px 25px -4px rgba(181, 122, 85, 0.45), 0 0 16px -2px rgba(74, 14, 23, 0.2);
+
   /* Typography Roles */
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans:

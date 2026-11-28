@@ -14,9 +14,17 @@ import {
   createService,
   updateService,
   deleteService,
+  getAdminReels,
+  createReel,
+  updateReel,
+  toggleReelActive,
+  deleteReel,
+  getAdminPortfolio,
+  createPortfolioItem,
+  deletePortfolioItem,
   CreateQuotationPayload,
 } from "../services/dashboard.service";
-import { ServicePayload } from "@/types/api";
+import { ServicePayload, ReelPayload } from "@/types/api";
 
 export const DASHBOARD_KEYS = {
   overview: ["dashboard-overview"] as const,
@@ -24,6 +32,8 @@ export const DASHBOARD_KEYS = {
   bookings: (params?: unknown) => ["dashboard-bookings", params] as const,
   bookingDetail: (id: string) => ["dashboard-booking-detail", id] as const,
   services: ["admin-services"] as const,
+  reels: ["admin-reels"] as const,
+  portfolio: ["admin-portfolio"] as const,
 };
 
 export function useDashboardOverview() {
@@ -160,6 +170,112 @@ export function useDeleteService() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.services });
       queryClient.invalidateQueries({ queryKey: ["public-services"] });
+    },
+  });
+}
+
+// -------------------------------------------------------------
+// REELS HOOKS
+// -------------------------------------------------------------
+
+export function useAdminReels() {
+  return useQuery({
+    queryKey: DASHBOARD_KEYS.reels,
+    queryFn: getAdminReels,
+    staleTime: 1000 * 5,
+  });
+}
+
+export function useCreateReel() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: ReelPayload) => createReel(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.reels });
+      queryClient.invalidateQueries({ queryKey: ["public-reels"] });
+    },
+  });
+}
+
+export function useUpdateReel() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ reelId, payload }: { reelId: string; payload: Partial<ReelPayload> }) =>
+      updateReel(reelId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.reels });
+      queryClient.invalidateQueries({ queryKey: ["public-reels"] });
+    },
+  });
+}
+
+export function useToggleReelActive() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ reelId, isActive }: { reelId: string; isActive: boolean }) =>
+      toggleReelActive(reelId, isActive),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.reels });
+      queryClient.invalidateQueries({ queryKey: ["public-reels"] });
+    },
+  });
+}
+
+export function useDeleteReel() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (reelId: string) => deleteReel(reelId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.reels });
+      queryClient.invalidateQueries({ queryKey: ["public-reels"] });
+    },
+  });
+}
+
+// -------------------------------------------------------------
+// PORTFOLIO / GALLERY HOOKS
+// -------------------------------------------------------------
+
+export function useAdminPortfolio() {
+  return useQuery({
+    queryKey: DASHBOARD_KEYS.portfolio,
+    queryFn: getAdminPortfolio,
+    staleTime: 1000 * 5,
+  });
+}
+
+export function useCreatePortfolioItem() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: {
+      title: string;
+      description?: string;
+      category: string;
+      mimeType: string;
+      publicUrl: string;
+      thumbnailUrl?: string;
+      consentGiven: boolean;
+    }) => createPortfolioItem(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.portfolio });
+      queryClient.invalidateQueries({ queryKey: ["public-portfolio"] });
+    },
+  });
+}
+
+export function useDeletePortfolioItem() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (contentId: string) => deletePortfolioItem(contentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.portfolio });
+      queryClient.invalidateQueries({ queryKey: ["public-portfolio"] });
     },
   });
 }

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Sparkles, ZoomIn, Calendar, ArrowRight } from "lucide-react";
+import { Sparkles, ZoomIn, Calendar, ArrowRight, Play } from "lucide-react";
 import { usePublicPortfolio } from "@/features/portfolio/hooks/usePublicPortfolio";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -170,14 +170,29 @@ export default function PortfolioPage() {
                 onClick={() => setSelectedItem(item)}
                 className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-sand)]/40 shadow-sm transition-all hover:shadow-lg"
               >
-                {/* Image */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.thumbnailUrl || item.publicUrl}
-                  alt={item.altText || item.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                {/* Media (Image or Video) */}
+                {item.mediaType === "video" || item.mimeType?.startsWith("video/") ? (
+                  <div className="relative h-full w-full bg-black/40">
+                    <img
+                      src={item.thumbnailUrl || item.publicUrl}
+                      alt={item.altText || item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/10 transition-colors">
+                      <div className="rounded-full bg-white/90 p-3 text-[var(--color-maroon)] shadow-lg transition-transform group-hover:scale-110">
+                        <Play className="h-5 w-5 fill-current ml-0.5" />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <img
+                    src={item.thumbnailUrl || item.publicUrl}
+                    alt={item.altText || item.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
 
                 {/* Overlay Badge & Caption */}
                 <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-ink)]/90 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6 text-white">
@@ -212,12 +227,21 @@ export default function PortfolioPage() {
           {selectedItem && (
             <div className="flex flex-col md:flex-row">
               <div className="relative md:w-3/5 bg-black flex items-center justify-center max-h-[70vh]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={selectedItem.publicUrl}
-                  alt={selectedItem.altText || selectedItem.title}
-                  className="max-h-[70vh] w-auto object-contain"
-                />
+                {selectedItem.mediaType === "video" || selectedItem.mimeType?.startsWith("video/") ? (
+                  <video
+                    src={selectedItem.publicUrl}
+                    poster={selectedItem.thumbnailUrl || undefined}
+                    controls
+                    autoPlay
+                    className="max-h-[70vh] w-auto object-contain"
+                  />
+                ) : (
+                  <img
+                    src={selectedItem.publicUrl}
+                    alt={selectedItem.altText || selectedItem.title}
+                    className="max-h-[70vh] w-auto object-contain"
+                  />
+                )}
               </div>
               <div className="p-6 md:w-2/5 flex flex-col justify-between bg-[var(--color-surface)] text-[var(--color-ink)]">
                 <div className="space-y-4">

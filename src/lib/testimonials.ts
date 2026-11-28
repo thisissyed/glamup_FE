@@ -9,7 +9,7 @@ export interface Testimonial {
 export const TESTIMONIALS: Testimonial[] = [
   {
     quote:
-      "Aanya transformed my wedding morning into a sanctuary of calm. My skin looked impossibly radiant—not like makeup sitting on skin, but like light radiating from within. Even through tears and 14 hours of celebration, not a single lash moved.",
+      "Rumsha transformed my wedding morning into a sanctuary of calm. My skin looked impossibly radiant—not like makeup sitting on skin, but like light radiating from within. Even through tears and 14 hours of celebration, not a single lash moved.",
     author: "Radhika Mehra",
     role: "Bride",
     location: "Taj Lake Palace, Udaipur",
@@ -17,7 +17,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     quote:
-      "On high-fashion sets where every pore is magnified in 8K resolution, Aanya’s understanding of natural bone architecture and skin light reflection is unparalleled in Indian fashion today.",
+      "On high-fashion sets where every pore is magnified in 8K resolution, Rumsha's understanding of natural bone architecture and skin light reflection is unparalleled in Indian fashion today.",
     author: "Zoya Akhtar",
     role: "Creative Director",
     location: "Vogue India Beauty Spread",
@@ -25,7 +25,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     quote:
-      "From our preliminary skin diagnostic to the final touch-up kit handed to my bridesmaid, Aanya's atelier standard is world-class. It wasn't just makeup; it was an elevated art experience.",
+      "From our preliminary skin diagnostic to the final touch-up kit handed to my bridesmaid, Rumsha's atelier standard is world-class. It wasn't just makeup; it was an elevated art experience.",
     author: "Ananya Singhania",
     role: "Bride & Architect",
     location: "Bespoke Pavilion, Mumbai",

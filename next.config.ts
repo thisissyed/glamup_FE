@@ -13,11 +13,24 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/refund",
+        destination: "/cancellation-refund",
+        permanent: true,
+      },
+      {
+        source: "/cancellation",
+        destination: "/cancellation-refund",
+        permanent: true,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
       },
     },
   },

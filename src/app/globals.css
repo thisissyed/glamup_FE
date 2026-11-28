@@ -32,6 +32,89 @@
   --shadow-subtle: var(--shadow-subtle);
   --shadow-card: var(--shadow-card);
   --shadow-floating: var(--shadow-floating);
+  --shadow-glow-sm: var(--shadow-glow-sm);
+  --shadow-glow-md: var(--shadow-glow-md);
+  --shadow-glow-lg: var(--shadow-glow-lg);
+  --shadow-glow-gold: var(--shadow-glow-gold);
+}
+
+/* Shimmer & Glow Animations */
+@keyframes ambientGlow {
+  0%, 100% {
+    box-shadow: 0 6px 20px -3px rgba(140, 58, 69, 0.4), 0 0 15px -3px rgba(74, 14, 23, 0.2);
+  }
+  50% {
+    box-shadow: 0 8px 30px -2px rgba(140, 58, 69, 0.65), 0 0 25px -1px rgba(181, 122, 85, 0.35);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  50%, 100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.95;
+  }
+}
+
+.animate-glow-pulse {
+  animation: ambientGlow 3.5s ease-in-out infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Premium Glowing Button Base Styles */
+.btn-premium-gradient {
+  background: var(--gradient-premium-maroon);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-glow-md);
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.btn-premium-gradient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  transition: transform 0.75s ease;
+  pointer-events: none;
+}
+
+.btn-premium-gradient:hover::before {
+  transform: translateX(250%) skewX(-20deg);
+}
+
+.btn-premium-gradient:hover {
+  box-shadow: var(--shadow-glow-lg);
+  transform: translateY(-1px);
+}
+
+.btn-premium-gradient:active {
+  transform: translateY(0.5px) scale(0.98);
+}
+
+/* Custom Touch Scrollbar & Mobile Optimizations */
+@media (max-width: 768px) {
+  /* Prevent touch zoom delay and improve touch responsiveness */
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+  }
 }
 
 body {

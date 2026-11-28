@@ -10,6 +10,7 @@ import {
   Sparkles,
   Clock,
   Image as ImageIcon,
+  Video,
   Settings,
   LogOut,
   Menu,
@@ -25,6 +26,7 @@ const DASHBOARD_NAV = [
   { href: "/dashboard/services", label: "Services", icon: Sparkles },
   { href: "/dashboard/availability", label: "Availability", icon: Clock },
   { href: "/dashboard/portfolio", label: "Portfolio", icon: ImageIcon },
+  { href: "/dashboard/reels", label: "Viral Reels", icon: Video },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 

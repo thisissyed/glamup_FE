@@ -3,6 +3,7 @@ export const API_ENDPOINTS = {
     profile: "/public/profile",
     services: "/public/services",
     portfolio: "/public/portfolio",
+    reels: "/public/reels",
     contact: "/public/contact",
   },
   booking: {
@@ -55,6 +56,7 @@ export const API_ENDPOINTS = {
   },
   portfolio: {
     list: "/dashboard/portfolio",
+    create: "/dashboard/portfolio",
     initUpload: "/dashboard/portfolio/upload-init",
     completeUpload: "/dashboard/portfolio/upload-complete",
     publish: (id: string) =>
@@ -63,6 +65,15 @@ export const API_ENDPOINTS = {
       `/dashboard/portfolio/${encodeURIComponent(id)}/unpublish`,
     delete: (id: string) => `/dashboard/portfolio/${encodeURIComponent(id)}`,
     reorder: "/dashboard/portfolio/reorder",
+  },
+  reels: {
+    list: "/dashboard/reels",
+    create: "/dashboard/reels",
+    detail: (id: string) => `/dashboard/reels/${encodeURIComponent(id)}`,
+    update: (id: string) => `/dashboard/reels/${encodeURIComponent(id)}`,
+    toggleActive: (id: string) =>
+      `/dashboard/reels/${encodeURIComponent(id)}/toggle-active`,
+    delete: (id: string) => `/dashboard/reels/${encodeURIComponent(id)}`,
   },
   settings: {
     get: "/dashboard/settings",

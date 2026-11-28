@@ -41,7 +41,7 @@ export const EDITORIAL_WORKS: EditorialWork[] = [
     category: "bridal",
     aspectRatio: "3:4",
     frameStyle: "soft-corner",
-    client: "Aanya & Kabir",
+    client: "Rumsha",
     campaign: "Intimate Alibaug Vows",
     finish: "Velvet Sculpted Satin",
     image:

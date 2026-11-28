@@ -49,14 +49,18 @@ describe("Public Services and Portfolio API Integration", () => {
       {
         id: "port-1",
         title: "Regal Bride",
+        description: null,
         category: "bridal",
         mediaType: "image" as const,
+        mimeType: undefined,
         publicUrl: "https://example.com/img1.jpg",
         thumbnailUrl: null,
         width: 1200,
         height: 1600,
         durationSeconds: null,
-        altText: "Bride photo",
+        altText: "Regal Bride",
+        isPublished: true,
+        consentGiven: true,
       },
     ];
 
