@@ -35,7 +35,7 @@ import {
   createBookingSchema,
   CreateBookingFormData,
 } from "@/features/booking/schemas/booking.schema";
-import { CreateBookingRequest, PublicService } from "@/types/api";
+import { CreateBookingRequest } from "@/types/api";
 
 const START_TIMES = [
   "05:00 AM",
@@ -54,36 +54,6 @@ const START_TIMES = [
   "06:00 PM",
 ];
 
-const FALLBACK_SERVICES: PublicService[] = [
-  {
-    id: "bridal-signature",
-    name: "Bridal Signature Artistry",
-    description:
-      "Full bridal transformation, skin prep, luxury lashes, dupatta draping, and touch-up kit.",
-    durationMinutes: 180,
-    displayPrice: "15,000",
-    currency: "INR",
-  },
-  {
-    id: "engagement-reception",
-    name: "Engagement & Reception Glam",
-    description:
-      "Luminous, radiant beauty designed for evening lighting and celebration wear.",
-    durationMinutes: 120,
-    displayPrice: "10,000",
-    currency: "INR",
-  },
-  {
-    id: "party-editorial",
-    name: "Party & Occasion Makeup",
-    description:
-      "Tailored glam for bridesmaids, family members, or milestone celebrations.",
-    durationMinutes: 75,
-    displayPrice: "5,500",
-    currency: "INR",
-  },
-];
-
 function BookingFormContent() {
   const searchParams = useSearchParams();
   const preselectedServiceId = searchParams.get("serviceId") || "";
@@ -95,11 +65,8 @@ function BookingFormContent() {
   } | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
-  const { data: remoteServices } = usePublicServices();
-  const services =
-    remoteServices && remoteServices.length > 0
-      ? remoteServices
-      : FALLBACK_SERVICES;
+  const { data: remoteServices, isLoading: isLoadingServices } = usePublicServices();
+  const services = (remoteServices || []).filter((s) => s.isActive !== false);
 
   const createBookingMutation = useCreateBookingRequest();
 
@@ -382,51 +349,79 @@ function BookingFormContent() {
                 </div>
 
                 <div className="space-y-3">
-                  {services.map((service) => {
-                    const isSelected = selectedServiceId === service.id;
-                    const formattedPrice = service.displayPrice
-                      ? `₹${Number(service.displayPrice.replace(/[^0-9.]/g, "")).toLocaleString("en-IN")}`
-                      : "Custom Quote";
+                  {isLoadingServices ? (
+                    <div className="space-y-3">
+                      {[1, 2].map((i) => (
+                        <div
+                          key={i}
+                          className="h-24 rounded-2xl border border-[var(--color-line)] bg-[var(--color-sand)]/40 animate-pulse"
+                        />
+                      ))}
+                    </div>
+                  ) : services.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-sand)]/20 p-8 text-center space-y-3">
+                      <Sparkles className="h-6 w-6 text-[var(--color-rose)] mx-auto" />
+                      <h3 className="font-serif text-lg font-bold text-[var(--color-ink)]">
+                        No services available
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[var(--color-muted)] max-w-md mx-auto">
+                        There are currently no artistry services listed for online booking. Please reach out directly for bespoke inquiries.
+                      </p>
+                      <div className="pt-1">
+                        <Link href="/contact">
+                          <Button type="button" variant="outline" size="sm">
+                            Inquire Directly
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    services.map((service) => {
+                      const isSelected = selectedServiceId === service.id;
+                      const formattedPrice = service.displayPrice
+                        ? `₹${Number(service.displayPrice.replace(/[^0-9.]/g, "")).toLocaleString("en-IN")}`
+                        : "Custom Quote";
 
-                    return (
-                      <div
-                        key={service.id}
-                        onClick={() =>
-                          setValue("serviceId", service.id, {
-                            shouldValidate: true,
-                          })
-                        }
-                        className={`cursor-pointer rounded-2xl border p-5 transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 ${
-                          isSelected
-                            ? "border-[var(--color-rose-deep)] bg-[var(--color-sand)]/30 ring-2 ring-[var(--color-rose)]/20"
-                            : "border-[var(--color-line)] bg-[var(--color-surface)] hover:border-[var(--color-rose)]/40 hover:bg-[var(--color-sand)]/10"
-                        }`}
-                      >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-serif text-base font-bold text-[var(--color-ink)]">
-                              {service.name}
-                            </h3>
-                            <span className="rounded-full bg-[var(--color-sand)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-muted)]">
-                              {service.durationMinutes} mins
+                      return (
+                        <div
+                          key={service.id}
+                          onClick={() =>
+                            setValue("serviceId", service.id, {
+                              shouldValidate: true,
+                            })
+                          }
+                          className={`cursor-pointer rounded-2xl border p-5 transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 ${
+                            isSelected
+                              ? "border-[var(--color-rose-deep)] bg-[var(--color-sand)]/30 ring-2 ring-[var(--color-rose)]/20"
+                              : "border-[var(--color-line)] bg-[var(--color-surface)] hover:border-[var(--color-rose)]/40 hover:bg-[var(--color-sand)]/10"
+                          }`}
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-serif text-base font-bold text-[var(--color-ink)]">
+                                {service.name}
+                              </h3>
+                              <span className="rounded-full bg-[var(--color-sand)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-muted)]">
+                                {service.durationMinutes} mins
+                              </span>
+                            </div>
+                            <p className="text-xs text-[var(--color-muted)] max-w-lg leading-relaxed">
+                              {service.description}
+                            </p>
+                          </div>
+
+                          <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-[var(--color-line)]">
+                            <span className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
+                              Starting from
+                            </span>
+                            <span className="font-serif text-lg font-bold text-[var(--color-ink)]">
+                              {formattedPrice}
                             </span>
                           </div>
-                          <p className="text-xs text-[var(--color-muted)] max-w-lg leading-relaxed">
-                            {service.description}
-                          </p>
                         </div>
-
-                        <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-[var(--color-line)]">
-                          <span className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
-                            Starting from
-                          </span>
-                          <span className="font-serif text-lg font-bold text-[var(--color-ink)]">
-                            {formattedPrice}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
 
                 {errors.serviceId && (
@@ -698,6 +693,7 @@ function BookingFormContent() {
                   type="button"
                   variant="primary"
                   onClick={handleNextStep}
+                  disabled={currentStep === 1 && (isLoadingServices || services.length === 0)}
                   className="gap-2"
                 >
                   Continue

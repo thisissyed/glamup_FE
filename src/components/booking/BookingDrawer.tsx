@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useActionState } from "react";
+import Link from "next/link";
 import { useBookingDrawer } from "@/components/providers/BookingDrawerContext";
 import { ATELIER_SERVICES } from "@/lib/services";
 import { usePublicServices } from "@/features/services/hooks/usePublicServices";
 import { BookingCalendar } from "./BookingCalendar";
 import { submitBookingAction } from "@/actions/booking";
 import type { BookingActionResult } from "@/lib/schemas";
-import { X, ArrowRight, ArrowLeft, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { X, ArrowRight, ArrowLeft, Clock, CheckCircle2, AlertCircle, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 const initialActionState: BookingActionResult = {
@@ -36,42 +37,39 @@ export function BookingDrawer() {
     initialActionState
   );
 
-  const { data: remoteServices } = usePublicServices();
+  const { data: remoteServices, isLoading: isLoadingServices } = usePublicServices();
 
-  // Harmonize remote services with atelier presentation, filtering inactive
-  const availableServices =
-    remoteServices && remoteServices.length > 0
-      ? remoteServices
-          .filter((s) => s.isActive !== false)
-          .map((svc, idx) => {
-            const matchedAtelier = ATELIER_SERVICES.find(
-              (a) =>
-                a.id === svc.id ||
-                a.backendId === svc.id ||
-                a.title.toLowerCase().includes(svc.name.toLowerCase())
-            );
-            return {
-              id: svc.id,
-              backendId: svc.id,
-              index: String(idx + 1).padStart(2, "0"),
-              title: svc.name,
-              tagline:
-                svc.description ||
-                matchedAtelier?.tagline ||
-                "Bespoke on-location couture artistry.",
-              priceFormatted: `₹${svc.displayPrice || svc.basePrice || "10,000"}`,
-              durationMinutes: svc.durationMinutes || 120,
-            };
-          })
-      : ATELIER_SERVICES;
+  // Harmonize remote services with atelier presentation, filtering inactive (never fall back to mock services)
+  const availableServices = (remoteServices || [])
+    .filter((s) => s.isActive !== false)
+    .map((svc, idx) => {
+      const matchedAtelier = ATELIER_SERVICES.find(
+        (a) =>
+          a.id === svc.id ||
+          a.backendId === svc.id ||
+          a.title.toLowerCase().includes(svc.name.toLowerCase())
+      );
+      return {
+        id: svc.id,
+        backendId: svc.id,
+        index: String(idx + 1).padStart(2, "0"),
+        title: svc.name,
+        tagline:
+          svc.description ||
+          matchedAtelier?.tagline ||
+          "Bespoke on-location couture artistry.",
+        priceFormatted: `₹${svc.displayPrice || svc.basePrice || "10,000"}`,
+        durationMinutes: svc.durationMinutes || 120,
+      };
+    });
 
   // Derive active service
   const activeServiceId =
-    chosenServiceId || selectedServiceId || availableServices[0]?.id || ATELIER_SERVICES[0].id;
+    chosenServiceId || selectedServiceId || availableServices[0]?.id || "";
   const selectedService =
     availableServices.find((s) => s.id === activeServiceId) ||
     availableServices[0] ||
-    ATELIER_SERVICES[0];
+    null;
 
   // Derive active step
   const isCompleted = formState.success && !!formState.bookingId;
@@ -216,44 +214,75 @@ export function BookingDrawer() {
                 exit={{ opacity: 0, x: -20 }}
                 className="space-y-4"
               >
-                {availableServices.map((s) => {
-                  const isChosen = selectedService.id === s.id;
-                  return (
-                    <div
-                      key={s.id}
-                      onClick={() => {
-                        setChosenServiceId(s.id);
-                        setSelectedServiceId(s.id);
-                      }}
-                      className={`p-5 rounded-2xl border transition-all cursor-pointer ${
-                        isChosen
-                          ? "border-[var(--color-maroon)] bg-[var(--color-sand)]/50 shadow-sm"
-                          : "border-[var(--color-hairline)] bg-[var(--color-alabaster)] hover:border-[var(--color-maroon)]/40"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <span className="font-sans text-[10px] uppercase tracking-widest text-[var(--color-terracotta)]">
-                            {s.index}
-                          </span>
-                          <h4 className="font-serif text-xl font-normal text-[var(--color-maroon)]">
-                            {s.title}
-                          </h4>
-                        </div>
-                        <span className="font-serif text-lg font-medium text-[var(--color-maroon)]">
-                          {s.priceFormatted}
-                        </span>
-                      </div>
-                      <p className="font-sans text-xs text-[var(--color-maroon)]/70 font-light leading-relaxed mb-3">
-                        {s.tagline}
-                      </p>
-                      <div className="flex items-center gap-2 text-[11px] font-sans text-[var(--color-maroon)]/60">
-                        <Clock className="h-3 w-3" />
-                        <span>{s.durationMinutes} minutes dedicated artistry</span>
-                      </div>
+                {isLoadingServices ? (
+                  <div className="space-y-4">
+                    {[1, 2].map((i) => (
+                      <div
+                        key={i}
+                        className="h-28 rounded-2xl border border-[var(--color-hairline)] bg-[var(--color-sand)]/40 animate-pulse"
+                      />
+                    ))}
+                  </div>
+                ) : availableServices.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-[var(--color-hairline)] bg-[var(--color-sand)]/30 p-8 text-center space-y-3">
+                    <Sparkles className="h-6 w-6 text-[var(--color-terracotta)] mx-auto" />
+                    <h4 className="font-serif text-xl text-[var(--color-maroon)]">
+                      No services available
+                    </h4>
+                    <p className="font-sans text-xs text-[var(--color-maroon)]/70 leading-relaxed">
+                      Our artistry services are currently being updated. Please contact us directly for bespoke booking inquiries.
+                    </p>
+                    <div className="pt-2">
+                      <Link
+                        href="/contact"
+                        onClick={closeDrawer}
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--color-maroon)] px-5 py-2 font-sans text-xs uppercase tracking-wider text-[var(--color-maroon)] hover:bg-[var(--color-maroon)] hover:text-[var(--color-alabaster)] transition-all"
+                      >
+                        <span>Inquire Directly</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
                     </div>
-                  );
-                })}
+                  </div>
+                ) : (
+                  availableServices.map((s) => {
+                    const isChosen = selectedService?.id === s.id;
+                    return (
+                      <div
+                        key={s.id}
+                        onClick={() => {
+                          setChosenServiceId(s.id);
+                          setSelectedServiceId(s.id);
+                        }}
+                        className={`p-5 rounded-2xl border transition-all cursor-pointer ${
+                          isChosen
+                            ? "border-[var(--color-maroon)] bg-[var(--color-sand)]/50 shadow-sm"
+                            : "border-[var(--color-hairline)] bg-[var(--color-alabaster)] hover:border-[var(--color-maroon)]/40"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between mb-2">
+                          <div>
+                            <span className="font-sans text-[10px] uppercase tracking-widest text-[var(--color-terracotta)]">
+                              {s.index}
+                            </span>
+                            <h4 className="font-serif text-xl font-normal text-[var(--color-maroon)]">
+                              {s.title}
+                            </h4>
+                          </div>
+                          <span className="font-serif text-lg font-medium text-[var(--color-maroon)]">
+                            {s.priceFormatted}
+                          </span>
+                        </div>
+                        <p className="font-sans text-xs text-[var(--color-maroon)]/70 font-light leading-relaxed mb-3">
+                          {s.tagline}
+                        </p>
+                        <div className="flex items-center gap-2 text-[11px] font-sans text-[var(--color-maroon)]/60">
+                          <Clock className="h-3 w-3" />
+                          <span>{s.durationMinutes} minutes dedicated artistry</span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </motion.div>
             )}
 
@@ -268,7 +297,7 @@ export function BookingDrawer() {
               >
                 <div className="p-4 rounded-xl bg-[var(--color-sand)]/40 border border-[var(--color-hairline)] flex items-center justify-between text-xs font-sans">
                   <span className="text-[var(--color-maroon)]/70">
-                    Selected: <strong>{selectedService.title}</strong> ({selectedService.durationMinutes} min)
+                    Selected: <strong>{selectedService?.title}</strong> ({selectedService?.durationMinutes} min)
                   </span>
                   <button
                     type="button"
@@ -333,7 +362,7 @@ export function BookingDrawer() {
                   <input
                     type="hidden"
                     name="serviceId"
-                    value={selectedService.id}
+                    value={selectedService?.id || ""}
                   />
                   <input type="hidden" name="eventDate" value={selectedDate} />
                   <input type="hidden" name="timeSlot" value={selectedSlot} />
@@ -351,7 +380,7 @@ export function BookingDrawer() {
                   {/* Booking Recap Bar */}
                   <div className="p-4 rounded-xl bg-[var(--color-sand)]/50 border border-[var(--color-hairline)] flex items-center justify-between text-xs font-sans text-[var(--color-maroon)]">
                     <div>
-                      <p className="font-medium">{selectedService.title}</p>
+                      <p className="font-medium">{selectedService?.title}</p>
                       <p className="text-[var(--color-maroon)]/60 text-[11px]">
                         {selectedDate} · {selectedSlot}
                       </p>
@@ -581,7 +610,7 @@ export function BookingDrawer() {
                   <div className="flex justify-between">
                     <span className="text-[var(--color-maroon)]/60">Service</span>
                     <span className="font-medium text-[var(--color-maroon)]">
-                      {selectedService.title}
+                      {selectedService?.title}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -631,9 +660,12 @@ export function BookingDrawer() {
 
             <button
               type="button"
-              disabled={currentStep === 2 && (!selectedDate || !selectedSlot)}
+              disabled={
+                (currentStep === 1 && (!selectedService || isLoadingServices)) ||
+                (currentStep === 2 && (!selectedDate || !selectedSlot))
+              }
               onClick={() => {
-                if (currentStep === 1) setUserStep(2);
+                if (currentStep === 1 && selectedService) setUserStep(2);
                 else if (currentStep === 2 && selectedDate && selectedSlot)
                   setUserStep(3);
               }}

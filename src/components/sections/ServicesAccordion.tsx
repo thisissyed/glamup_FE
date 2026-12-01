@@ -1,16 +1,17 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { ATELIER_SERVICES, AtelierService } from "@/lib/services";
 import { usePublicServices } from "@/features/services/hooks/usePublicServices";
 import { useBookingDrawer } from "@/components/providers/BookingDrawerContext";
 import { Reveal } from "@/components/ui/Reveal";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowUpRight, Plus, Minus, Check, Clock } from "lucide-react";
+import { ArrowUpRight, Plus, Minus, Check, Clock, Sparkles } from "lucide-react";
 import { GlowingCTAButton } from "@/components/ui/button";
 
 export function ServicesAccordion() {
-  const { data: remoteServices } = usePublicServices();
+  const { data: remoteServices, isLoading } = usePublicServices();
   const { openDrawer } = useBookingDrawer();
   const isMounted = useSyncExternalStore(
     () => () => {},
@@ -18,49 +19,48 @@ export function ServicesAccordion() {
     () => false
   );
 
-  // Harmonize remote services with atelier presentation (only active services)
-  // Ensure server render and initial client hydration match ATELIER_SERVICES to prevent hydration mismatch
+  // Harmonize remote services with atelier presentation (only active services, never show mock fallback)
   const displayServices: AtelierService[] =
-    isMounted && remoteServices && remoteServices.length > 0
+    isMounted && remoteServices
       ? remoteServices
           .filter((s) => s.isActive !== false)
           .map((svc, idx) => {
-          const matchedAtelier = ATELIER_SERVICES.find(
-            (a) =>
-              a.backendId === svc.id ||
-              a.id === svc.id ||
-              a.title.toLowerCase().includes(svc.name.toLowerCase())
-          );
+            const matchedAtelier = ATELIER_SERVICES.find(
+              (a) =>
+                a.backendId === svc.id ||
+                a.id === svc.id ||
+                a.title.toLowerCase().includes(svc.name.toLowerCase())
+            );
 
-          return {
-            id: svc.id,
-            backendId: svc.id,
-            index: String(idx + 1).padStart(2, "0"),
-            title: svc.name,
-            tagline:
-              svc.description ||
-              matchedAtelier?.tagline ||
-              "Bespoke on-location couture artistry tailored to your occasion.",
-            durationMinutes: svc.durationMinutes || 120,
-            priceFormatted: `₹${svc.displayPrice || svc.basePrice || "10,000"}`,
-            basePrice: Number(svc.basePrice || 10000),
-            inclusions: matchedAtelier?.inclusions || [
-              "Comprehensive pre-event skin diagnostic & cellular hydration",
-              "Bespoke long-wear luminous base sculpting",
-              "Precision eye & contour balance tailored to your attire",
-              "Signature touch-up essentials kit included",
-            ],
-            description: svc.description || matchedAtelier?.description || "",
-          };
-        })
-      : ATELIER_SERVICES;
+            return {
+              id: svc.id,
+              backendId: svc.id,
+              index: String(idx + 1).padStart(2, "0"),
+              title: svc.name,
+              tagline:
+                svc.description ||
+                matchedAtelier?.tagline ||
+                "Bespoke on-location couture artistry tailored to your occasion.",
+              durationMinutes: svc.durationMinutes || 120,
+              priceFormatted: `₹${svc.displayPrice || svc.basePrice || "10,000"}`,
+              basePrice: Number(svc.basePrice || 10000),
+              inclusions: matchedAtelier?.inclusions || [
+                "Comprehensive pre-event skin diagnostic & cellular hydration",
+                "Bespoke long-wear luminous base sculpting",
+                "Precision eye & contour balance tailored to your attire",
+                "Signature touch-up essentials kit included",
+              ],
+              description: svc.description || matchedAtelier?.description || "",
+            };
+          })
+      : [];
 
-  const [expandedId, setExpandedId] = useState<string | null>(
-    ATELIER_SERVICES[0]?.id || null
-  );
+  const [expandedId, setExpandedId] = useState<string | null | undefined>(undefined);
+  const activeExpandedId =
+    expandedId === undefined ? displayServices[0]?.id || null : expandedId;
 
   const toggleAccordion = (id: string) => {
-    setExpandedId(expandedId === id ? null : id);
+    setExpandedId(activeExpandedId === id ? null : id);
   };
 
   return (
@@ -83,9 +83,43 @@ export function ServicesAccordion() {
         </Reveal>
 
         {/* Full-width Horizontal Editorial Accordion Rows */}
+        {!isMounted || isLoading ? (
+          <div className="divide-y divide-[var(--color-hairline)] border-t border-b border-[var(--color-hairline)]">
+            {[1, 2, 3].map((row) => (
+              <div key={row} className="py-7 sm:py-9 flex items-center justify-between animate-pulse">
+                <div className="flex items-center gap-6 sm:gap-12">
+                  <div className="h-3 w-6 rounded bg-[var(--color-sand)]" />
+                  <div className="h-7 w-56 sm:w-80 rounded bg-[var(--color-sand)]" />
+                </div>
+                <div className="h-8 w-8 rounded-full bg-[var(--color-sand)]" />
+              </div>
+            ))}
+          </div>
+        ) : displayServices.length === 0 ? (
+          <div className="border-t border-b border-[var(--color-hairline)] py-14 sm:py-20 text-center space-y-4">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-sand)]/70 text-[var(--color-terracotta)] mx-auto">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <h3 className="font-serif text-2xl sm:text-3xl text-[var(--color-maroon)]">
+              No services available
+            </h3>
+            <p className="font-sans text-xs sm:text-sm text-[var(--color-maroon)]/65 max-w-md mx-auto leading-relaxed">
+              Our curated artistry menu is currently being updated. Please check back shortly or connect with us directly for bespoke inquiries.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--color-maroon)] px-6 py-2.5 font-sans text-xs uppercase tracking-[0.18em] text-[var(--color-maroon)] hover:bg-[var(--color-maroon)] hover:text-[var(--color-alabaster)] transition-all"
+              >
+                <span>Inquire Directly</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        ) : (
         <div className="divide-y divide-[var(--color-hairline)] border-t border-b border-[var(--color-hairline)]">
           {displayServices.map((service) => {
-            const isExpanded = expandedId === service.id;
+            const isExpanded = activeExpandedId === service.id;
 
             return (
               <div key={service.id} className="py-1 sm:py-2 transition-colors">
@@ -194,6 +228,7 @@ export function ServicesAccordion() {
             );
           })}
         </div>
+        )}
       </div>
     </section>
   );

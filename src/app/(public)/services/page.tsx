@@ -8,54 +8,12 @@ import { usePublicServices } from "@/features/services/hooks/usePublicServices";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
-import { PublicService } from "@/types/api";
-
-const FALLBACK_SERVICES: PublicService[] = [
-  {
-    id: "bridal-signature",
-    name: "Bridal Signature Artistry",
-    description:
-      "Exclusive full-service bridal glam tailored for high-definition photography, stage lighting, and long-lasting perfection. Includes thorough skin prep, luxury false lashes, eye sculpting, dupatta/veil setting, and a personalized touch-up essentials kit.",
-    durationMinutes: 180,
-    displayPrice: "15,000",
-    currency: "INR",
-  },
-  {
-    id: "engagement-reception",
-    name: "Engagement & Reception Glam",
-    description:
-      "Luminous, radiant beauty designed for your pre-wedding milestone or evening reception. Customized to flatter your ensemble with luminous skin finish, contouring, and durable wear.",
-    durationMinutes: 120,
-    displayPrice: "10,000",
-    currency: "INR",
-  },
-  {
-    id: "party-editorial",
-    name: "Party & Occasion Makeup",
-    description:
-      "Sophisticated glam tailored for bridesmaids, family members, milestone birthdays, or special event attendance. Clean complexion, defined eyes, and tailored lips.",
-    durationMinutes: 75,
-    displayPrice: "5,500",
-    currency: "INR",
-  },
-  {
-    id: "pre-wedding-shoot",
-    name: "Pre-Wedding Shoot Artistry",
-    description:
-      "Camera-ready natural or statement glam designed specifically for natural daylight and outdoor pre-wedding photography shoots.",
-    durationMinutes: 90,
-    displayPrice: "8,000",
-    currency: "INR",
-  },
-];
 
 export default function ServicesPage() {
   const router = useRouter();
   const { data: remoteServices, isLoading } = usePublicServices();
 
-  const services = remoteServices
-    ? remoteServices.filter((s) => s.isActive !== false)
-    : FALLBACK_SERVICES;
+  const services = (remoteServices || []).filter((s) => s.isActive !== false);
 
   return (
     <div className="py-12 sm:py-20">
@@ -114,8 +72,8 @@ export default function ServicesPage() {
           </div>
         ) : services.length === 0 ? (
           <EmptyState
-            title="No Services Available Currently"
-            description="Our service catalogue is being updated. Please check back shortly or reach out to us directly."
+            title="No services available"
+            description="No artistry services are currently available. Please check back shortly or reach out to us directly for bespoke inquiries."
             actionLabel="Inquire Directly"
             onAction={() => { router.push("/contact"); }}
           />
