@@ -53,6 +53,18 @@ export async function apiRequest<T>(
     headers.set("Accept", "application/json");
   }
 
+  // Automatically attach stored admin session token for authenticated requests
+  if (!headers.has("Authorization") && typeof window !== "undefined") {
+    try {
+      const adminToken = localStorage.getItem("admin_token");
+      if (adminToken && adminToken.trim().length > 0) {
+        headers.set("Authorization", `Bearer ${adminToken.trim()}`);
+      }
+    } catch {
+      // Ignore localStorage read issues in restricted sandboxes
+    }
+  }
+
   const fetchInit: RequestInit = {
     ...restOptions,
     headers,

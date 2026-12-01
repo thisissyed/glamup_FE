@@ -10,7 +10,7 @@ import {
   ArrowRight,
   MapPin,
   Calendar,
-  Users,
+  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -18,106 +18,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboardOverview } from "@/features/dashboard/hooks/useDashboard";
 import { DashboardOverviewData } from "@/features/dashboard/services/dashboard.service";
 
-const DEMO_OVERVIEW: DashboardOverviewData = {
+const EMPTY_OVERVIEW: DashboardOverviewData = {
   metrics: {
-    pendingRequests: 4,
-    quotesAwaitingPayment: 3,
-    upcomingConfirmed: 6,
-    totalVerifiedRevenue: "₹72,500",
+    pendingRequests: 0,
+    quotesAwaitingPayment: 0,
+    upcomingConfirmed: 0,
+    totalVerifiedRevenue: "₹0",
   },
-  recentRequests: [
-    {
-      id: "req-1",
-      reference: "GLAM-9401",
-      status: "requested",
-      serviceName: "Bridal Signature Artistry",
-      eventStart: "2026-12-18T07:00:00Z",
-      eventAddress: "The Leela Palace, Chanakyapuri, Suite 305",
-      peopleCount: 1,
-      currentQuotation: null,
-      paymentSummary: null,
-    },
-    {
-      id: "req-2",
-      reference: "GLAM-8822",
-      status: "requested",
-      serviceName: "Engagement & Reception Glam",
-      eventStart: "2026-12-20T16:00:00Z",
-      eventAddress: "Taj City Centre, Sector 44, Gurugram",
-      peopleCount: 2,
-      currentQuotation: null,
-      paymentSummary: null,
-    },
-    {
-      id: "req-3",
-      reference: "GLAM-7731",
-      status: "payment_verification",
-      serviceName: "Bridal Signature Artistry",
-      eventStart: "2026-12-24T06:30:00Z",
-      eventAddress: "ITC Maurya, Diplomatic Enclave, New Delhi",
-      peopleCount: 1,
-      currentQuotation: {
-        id: "q-1",
-        revisionNumber: 1,
-        quotedTotal: "18,000",
-        travelFee: "3,000",
-        advanceRequired: "6,000",
-        balanceDue: "12,000",
-        currency: "INR",
-        paymentDeadline: "2026-12-15T18:00:00Z",
-        cancellationPolicy: "Standard",
-        createdAt: "2026-11-20T10:00:00Z",
-      },
-      paymentSummary: {
-        status: "submitted",
-        claimedAmount: "6000",
-        verifiedAmount: null,
-        currency: "INR",
-        method: "upi",
-        transactionReference: "432198765432",
-        submittedAt: "2026-11-26T14:30:00Z",
-        verifiedAt: null,
-      },
-    },
-  ],
-  upcomingBookings: [
-    {
-      id: "b-1",
-      reference: "GLAM-6192",
-      status: "confirmed",
-      serviceName: "Bridal Signature Artistry",
-      eventStart: "2026-12-05T08:00:00Z",
-      eventAddress: "Hyatt Regency, Bhikaji Cama Place",
-      peopleCount: 1,
-      currentQuotation: {
-        id: "q-c",
-        revisionNumber: 1,
-        quotedTotal: "16,500",
-        travelFee: "1,500",
-        advanceRequired: "5,000",
-        balanceDue: "11,500",
-        currency: "INR",
-        paymentDeadline: "2026-11-28T18:00:00Z",
-        cancellationPolicy: "Standard",
-        createdAt: "2026-11-15T10:00:00Z",
-      },
-      paymentSummary: {
-        status: "verified",
-        claimedAmount: "5000",
-        verifiedAmount: "5000",
-        currency: "INR",
-        method: "upi",
-        transactionReference: "331902881123",
-        submittedAt: "2026-11-16T12:00:00Z",
-        verifiedAt: "2026-11-16T15:00:00Z",
-      },
-    },
-  ],
+  recentRequests: [],
+  upcomingBookings: [],
 };
 
 export default function DashboardOverviewPage() {
-  const { data: remoteOverview, isLoading } = useDashboardOverview();
-  const overview = remoteOverview || DEMO_OVERVIEW;
+  const { data: remoteOverview, isLoading, isError, error } = useDashboardOverview();
+  const overview = remoteOverview || EMPTY_OVERVIEW;
 
   if (isLoading) {
     return (
@@ -154,6 +68,13 @@ export default function DashboardOverviewPage() {
           </Button>
         </Link>
       </div>
+
+      {isError && (
+        <div className="p-5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-3">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <span>Error loading overview metrics: {error?.message || "Please check your authentication session."}</span>
+        </div>
+      )}
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -215,9 +136,9 @@ export default function DashboardOverviewPage() {
         <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
-              Verified Advances
+              Verified Revenue
             </span>
-            <div className="rounded-full bg-blue-50 p-2 text-blue-600">
+            <div className="rounded-full bg-sand-100 p-2 text-[var(--color-rose-deep)]">
               <TrendingUp className="h-4 w-4" />
             </div>
           </div>
@@ -225,149 +146,143 @@ export default function DashboardOverviewPage() {
             <span className="font-serif text-3xl font-bold text-[var(--color-ink)]">
               {metrics.totalVerifiedRevenue}
             </span>
-            <span className="text-xs text-[var(--color-muted)]">Settled</span>
+            <span className="text-xs text-[var(--color-muted)]">Bank verified</span>
           </div>
         </div>
       </div>
 
-      {/* Main Grid: Incoming Requests & Upcoming Bookings */}
+      {/* Two Column Grid: Recent Inquiries & Confirmed Events */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Recent Inquiries Section */}
-        <div className="rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between">
+        {/* Recent Inquiries List */}
+        <div className="rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-sm space-y-6">
+          <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4">
             <div>
-              <h2 className="font-serif text-xl font-bold text-[var(--color-ink)]">
-                Incoming Inquiries
+              <h2 className="font-serif text-lg font-bold text-[var(--color-ink)]">
+                Recent Inquiries
               </h2>
               <p className="text-xs text-[var(--color-muted)]">
-                Review venue distance and generate custom quotes
+                Awaiting custom quotation and travel review
               </p>
             </div>
             <Link
               href="/dashboard/requests"
-              className="text-xs font-semibold text-[var(--color-rose-deep)] hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-[var(--color-rose-deep)] hover:underline inline-flex items-center gap-1"
             >
-              View all <ArrowRight className="h-3 w-3" />
+              <span>View All</span>
+              <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
 
-          <div className="space-y-4">
-            {recentRequests.map((req) => (
-              <div
-                key={req.id}
-                className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-cream)]/50 p-5 space-y-3 hover:border-[var(--color-rose)]/40 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[var(--color-ink)]">
-                      {req.reference}
-                    </span>
-                    <StatusBadge status={req.status} />
+          {recentRequests.length === 0 ? (
+            <div className="p-8 text-center text-xs text-[var(--color-muted)]">
+              No pending inquiries in queue.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {recentRequests.slice(0, 4).map((req) => (
+                <div
+                  key={req.id}
+                  className="p-4 rounded-2xl bg-[var(--color-sand)]/20 hover:bg-[var(--color-sand)]/40 transition-colors flex items-center justify-between gap-4"
+                >
+                  <div className="space-y-1 overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[var(--color-ink)]">
+                        {req.reference}
+                      </span>
+                      <StatusBadge status={req.status} />
+                    </div>
+                    <p className="text-xs font-semibold text-[var(--color-ink)] truncate">
+                      {req.serviceName}
+                    </p>
+                    <div className="flex items-center gap-3 text-[11px] text-[var(--color-muted)]">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3 text-[var(--color-rose)]" />
+                        {new Date(req.eventStart).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
+                      </span>
+                      <span className="flex items-center gap-1 truncate">
+                        <MapPin className="h-3 w-3 text-[var(--color-rose)] shrink-0" />
+                        <span className="truncate">{req.eventAddress}</span>
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-xs font-semibold text-[var(--color-ink)]">
-                    {req.serviceName}
-                  </span>
-                </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs text-[var(--color-muted)]">
-                  <div className="flex items-center gap-1.5 truncate">
-                    <Calendar className="h-3.5 w-3.5 text-[var(--color-rose)] shrink-0" />
-                    <span>{new Date(req.eventStart).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 truncate">
-                    <Users className="h-3.5 w-3.5 text-[var(--color-rose)] shrink-0" />
-                    <span>{req.peopleCount} person(s)</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-1.5 text-xs text-[var(--color-ink)]/80 line-clamp-1 border-t border-[var(--color-line)] pt-2">
-                  <MapPin className="h-3.5 w-3.5 text-[var(--color-rose)] shrink-0 mt-0.5" />
-                  <span className="truncate">{req.eventAddress}</span>
-                </div>
-
-                <div className="pt-1 flex justify-end">
-                  <Link href={`/dashboard/requests?review=${req.id}`}>
-                    <Button size="sm" variant="outline" className="text-xs">
-                      {req.status === "payment_verification" ? "Verify Payment" : "Build Quote"}
+                  <Link href="/dashboard/requests">
+                    <Button variant="outline" size="sm" className="shrink-0 text-xs py-1 px-3">
+                      Quote
                     </Button>
                   </Link>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Upcoming Confirmed Events */}
-        <div className="rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between">
+        {/* Upcoming Confirmed Dates */}
+        <div className="rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-sm space-y-6">
+          <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4">
             <div>
-              <h2 className="font-serif text-xl font-bold text-[var(--color-ink)]">
-                Confirmed Calendar Schedule
+              <h2 className="font-serif text-lg font-bold text-[var(--color-ink)]">
+                Upcoming Confirmed Dates
               </h2>
               <p className="text-xs text-[var(--color-muted)]">
-                Upcoming on-location client bookings
+                Advance verified, on-location appointments
               </p>
             </div>
             <Link
               href="/dashboard/bookings"
-              className="text-xs font-semibold text-[var(--color-rose-deep)] hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-[var(--color-rose-deep)] hover:underline inline-flex items-center gap-1"
             >
-              View calendar <ArrowRight className="h-3 w-3" />
+              <span>View Schedule</span>
+              <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
 
-          <div className="space-y-4">
-            {upcomingBookings.map((booking) => (
-              <div
-                key={booking.id}
-                className="rounded-2xl border border-emerald-200/80 bg-emerald-50/30 p-5 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[var(--color-ink)]">
-                      {booking.reference}
-                    </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
-                      Confirmed
-                    </span>
+          {upcomingBookings.length === 0 ? (
+            <div className="p-8 text-center text-xs text-[var(--color-muted)]">
+              No upcoming confirmed appointments found.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {upcomingBookings.slice(0, 4).map((b) => (
+                <div
+                  key={b.id}
+                  className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-center justify-between gap-4"
+                >
+                  <div className="space-y-1 overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[var(--color-ink)]">
+                        {b.reference}
+                      </span>
+                      <StatusBadge status={b.status} />
+                    </div>
+                    <p className="text-xs font-semibold text-[var(--color-ink)] truncate">
+                      {b.serviceName}
+                    </p>
+                    <div className="flex items-center gap-3 text-[11px] text-[var(--color-muted)]">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3 text-emerald-600" />
+                        {new Date(b.eventStart).toLocaleDateString("en-IN", {
+                          weekday: "short",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                      <span className="flex items-center gap-1 truncate">
+                        <MapPin className="h-3 w-3 text-emerald-600 shrink-0" />
+                        <span className="truncate">{b.eventAddress}</span>
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-xs font-bold text-[var(--color-ink)]">
-                    {booking.serviceName}
-                  </span>
-                </div>
 
-                <div className="text-xs text-[var(--color-muted)] space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-emerald-600" />
-                    <span className="font-medium text-[var(--color-ink)]">
-                      {new Date(booking.eventStart).toLocaleDateString("en-IN", {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}{" "}
-                      at {new Date(booking.eventStart).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                    <span>{booking.eventAddress}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-emerald-200/60 pt-2 text-xs">
-                  <span className="text-[var(--color-muted)]">
-                    Advance Paid: ₹{booking.paymentSummary?.verifiedAmount || "5,000"}
-                  </span>
-                  <Link href={`/dashboard/bookings/${booking.id}`}>
-                    <Button size="sm" variant="outline" className="text-xs bg-white">
-                      View Dossier
+                  <Link href={`/dashboard/bookings/${b.id}`}>
+                    <Button variant="outline" size="sm" className="shrink-0 text-xs py-1 px-3">
+                      Dossier
                     </Button>
                   </Link>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

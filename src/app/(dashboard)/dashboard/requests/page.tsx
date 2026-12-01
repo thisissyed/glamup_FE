@@ -9,11 +9,13 @@ import {
   Receipt,
   CheckCircle2,
   Send,
+  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormLabel } from "@/components/forms/form-field";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Dialog } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -21,53 +23,6 @@ import {
   useCreateQuotation,
 } from "@/features/dashboard/hooks/useDashboard";
 import { BookingStatusView } from "@/types/api";
-
-const DEMO_REQUESTS: BookingStatusView[] = [
-  {
-    id: "req-101",
-    reference: "GLAM-9401",
-    status: "requested",
-    serviceName: "Bridal Signature Artistry",
-    eventStart: "2026-12-18T07:00:00Z",
-    eventAddress: "The Leela Palace, Chanakyapuri, Suite 305, New Delhi",
-    peopleCount: 1,
-    currentQuotation: null,
-    paymentSummary: null,
-  },
-  {
-    id: "req-102",
-    reference: "GLAM-8822",
-    status: "requested",
-    serviceName: "Engagement & Reception Glam",
-    eventStart: "2026-12-20T16:00:00Z",
-    eventAddress: "Taj City Centre, Sector 44, Gurugram",
-    peopleCount: 2,
-    currentQuotation: null,
-    paymentSummary: null,
-  },
-  {
-    id: "req-103",
-    reference: "GLAM-7731",
-    status: "awaiting_advance",
-    serviceName: "Bridal Signature Artistry",
-    eventStart: "2026-12-24T06:30:00Z",
-    eventAddress: "ITC Maurya, Diplomatic Enclave, New Delhi",
-    peopleCount: 1,
-    currentQuotation: {
-      id: "q-103",
-      revisionNumber: 1,
-      quotedTotal: "18,000",
-      travelFee: "3,000",
-      advanceRequired: "6,000",
-      balanceDue: "12,000",
-      currency: "INR",
-      paymentDeadline: "2026-12-15T18:00:00Z",
-      cancellationPolicy: "Advance non-refundable within 14 days",
-      createdAt: "2026-11-20T10:00:00Z",
-    },
-    paymentSummary: null,
-  },
-];
 
 export default function RequestsQueuePage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -79,14 +34,17 @@ export default function RequestsQueuePage() {
   const [advanceRequired, setAdvanceRequired] = useState<number>(5000);
   const [paymentDeadline, setPaymentDeadline] = useState<string>("2026-12-10T18:00");
   const [quoteSuccessMsg, setQuoteSuccessMsg] = useState<string | null>(null);
+  const [quoteErrorMsg, setQuoteErrorMsg] = useState<string | null>(null);
 
-  const { data: remoteRequests, isLoading } = useDashboardRequests({ search: searchTerm });
-  const requests = remoteRequests && remoteRequests.length > 0 ? remoteRequests : DEMO_REQUESTS;
+  const { data: remoteRequests, isLoading, isError, error } = useDashboardRequests({ search: searchTerm });
+  const requests = remoteRequests || [];
 
   const createQuoteMutation = useCreateQuotation(selectedRequest?.id || "");
 
   const openQuoteBuilder = (req: BookingStatusView) => {
     setSelectedRequest(req);
+    setQuoteErrorMsg(null);
+    setQuoteSuccessMsg(null);
     // Pre-populate sensible defaults based on service
     if (req.serviceName.includes("Bridal")) {
       setServicePrice(15000);
@@ -101,7 +59,6 @@ export default function RequestsQueuePage() {
       setTravelFee(1500);
       setAdvanceRequired(2500);
     }
-    setQuoteSuccessMsg(null);
   };
 
   const handleSendQuotation = async (e: React.FormEvent) => {
@@ -109,23 +66,20 @@ export default function RequestsQueuePage() {
     if (!selectedRequest) return;
 
     try {
+      setQuoteErrorMsg(null);
       await createQuoteMutation.mutateAsync({
         servicePrice,
         travelFee,
         advanceRequired,
         paymentDeadline: new Date(paymentDeadline).toISOString(),
-        cancellationPolicy: "Advance refundable if cancelled 14+ days before event date.",
+        cancellationPolicy: "Advance deposit is non-refundable if canceled within 48 hours of event.",
       });
       setQuoteSuccessMsg("Quotation successfully issued to customer!");
       setTimeout(() => {
         setSelectedRequest(null);
       }, 1500);
-    } catch {
-      // Local demo response
-      setQuoteSuccessMsg("Quotation successfully issued to customer!");
-      setTimeout(() => {
-        setSelectedRequest(null);
-      }, 1500);
+    } catch (err) {
+      setQuoteErrorMsg(err instanceof Error ? err.message : "Failed to issue quotation.");
     }
   };
 
@@ -143,20 +97,21 @@ export default function RequestsQueuePage() {
           Requests Queue
         </h1>
         <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-1">
-          Review on-location venue details, determine travel and logistics fees, and issue personalized quotations.
+          Review incoming client inquiries, customize pricing and travel logistics, and issue binding advance quotations.
         </p>
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-        <div className="relative w-full sm:w-80">
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-muted)]" />
           <Input
-            placeholder="Search reference or venue..."
+            type="text"
+            placeholder="Search by client reference, address or venue..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-9"
+            className="pl-10 text-xs"
           />
-          <Search className="h-4 w-4 text-[var(--color-muted)] absolute left-3 top-3" />
         </div>
       </div>
 
@@ -167,6 +122,16 @@ export default function RequestsQueuePage() {
             <Skeleton key={i} className="h-28 rounded-2xl w-full" />
           ))}
         </div>
+      ) : isError ? (
+        <div className="p-6 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-3">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <span>Error loading requests: {error?.message || "Please check your authentication."}</span>
+        </div>
+      ) : requests.length === 0 ? (
+        <EmptyState
+          title="No Requests in Queue"
+          description="When clients submit booking requests through your booking drawer or website, they will appear here immediately for quotation review."
+        />
       ) : (
         <div className="rounded-3xl border border-[var(--color-line)] bg-[var(--color-surface)] shadow-sm overflow-hidden">
           <div className="divide-y divide-[var(--color-line)]">
@@ -229,119 +194,124 @@ export default function RequestsQueuePage() {
         </div>
       )}
 
-      {/* Quotation Builder Modal */}
+      {/* Custom Quotation Builder Modal */}
       <Dialog
-        isOpen={!!selectedRequest}
+        isOpen={Boolean(selectedRequest)}
         onClose={() => setSelectedRequest(null)}
-        className="max-w-xl"
+        title={`Custom Quotation · ${selectedRequest?.reference}`}
       >
         {selectedRequest && (
-          <div className="space-y-6">
-            <div className="border-b border-[var(--color-line)] pb-4">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-rose-deep)]">
-                Quotation Builder
+          <form onSubmit={handleSendQuotation} className="space-y-6">
+            <div className="p-4 rounded-xl bg-[var(--color-sand)]/30 border border-[var(--color-line)] space-y-1">
+              <span className="text-[10px] uppercase font-bold text-[var(--color-rose-deep)] tracking-wider">
+                Inquiry Context
               </span>
-              <h3 className="font-serif text-2xl font-bold text-[var(--color-ink)]">
-                {selectedRequest.serviceName}
-              </h3>
-              <p className="text-xs text-[var(--color-muted)] mt-1 truncate">
-                Venue: {selectedRequest.eventAddress}
+              <p className="text-xs font-semibold text-[var(--color-ink)]">
+                {selectedRequest.serviceName} for {selectedRequest.peopleCount} person(s)
+              </p>
+              <p className="text-[11px] text-[var(--color-muted)] truncate">
+                {selectedRequest.eventAddress}
               </p>
             </div>
 
-            {quoteSuccessMsg ? (
-              <div className="py-8 text-center space-y-3">
-                <CheckCircle2 className="h-12 w-12 text-emerald-600 mx-auto" />
-                <h4 className="font-serif text-xl font-bold text-[var(--color-ink)]">
-                  {quoteSuccessMsg}
-                </h4>
-                <p className="text-xs text-[var(--color-muted)]">
-                  The guest can now view this quote and pay the advance to confirm.
-                </p>
+            {quoteSuccessMsg && (
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{quoteSuccessMsg}</span>
               </div>
-            ) : (
-              <form onSubmit={handleSendQuotation} className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField>
-                    <FormLabel required>Service Artistry Price (₹)</FormLabel>
-                    <Input
-                      type="number"
-                      value={servicePrice}
-                      onChange={(e) => setServicePrice(Number(e.target.value))}
-                      required
-                    />
-                  </FormField>
-
-                  <FormField>
-                    <FormLabel required>Travel & Logistics Fee (₹)</FormLabel>
-                    <Input
-                      type="number"
-                      value={travelFee}
-                      onChange={(e) => setTravelFee(Number(e.target.value))}
-                      required
-                    />
-                  </FormField>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField>
-                    <FormLabel required>Advance Required to Lock (₹)</FormLabel>
-                    <Input
-                      type="number"
-                      value={advanceRequired}
-                      onChange={(e) => setAdvanceRequired(Number(e.target.value))}
-                      required
-                    />
-                  </FormField>
-
-                  <FormField>
-                    <FormLabel required>Advance Payment Deadline</FormLabel>
-                    <Input
-                      type="datetime-local"
-                      value={paymentDeadline}
-                      onChange={(e) => setPaymentDeadline(e.target.value)}
-                      required
-                    />
-                  </FormField>
-                </div>
-
-                {/* Real-time Calculation Summary Box */}
-                <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-sand)]/30 p-4 space-y-2 text-xs">
-                  <div className="flex justify-between font-medium text-[var(--color-ink)]">
-                    <span>Total Quoted Amount (Base + Travel):</span>
-                    <span className="font-bold">₹{totalQuoted.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="flex justify-between text-[var(--color-rose-deep)] font-bold">
-                    <span>Required Advance to Confirm:</span>
-                    <span>₹{advanceRequired.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="flex justify-between text-[var(--color-muted)]">
-                    <span>Balance Due on Event Date:</span>
-                    <span>₹{balanceDue.toLocaleString("en-IN")}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--color-line)]">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setSelectedRequest(null)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    isLoading={createQuoteMutation.isPending}
-                    className="gap-2"
-                  >
-                    <Send className="h-4 w-4" />
-                    Send Quotation to Client
-                  </Button>
-                </div>
-              </form>
             )}
-          </div>
+
+            {quoteErrorMsg && (
+              <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+                <span>{quoteErrorMsg}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField>
+                <FormLabel>Artistry Service Fee (₹) *</FormLabel>
+                <Input
+                  type="number"
+                  value={servicePrice}
+                  onChange={(e) => setServicePrice(Number(e.target.value))}
+                  min={0}
+                  required
+                />
+              </FormField>
+
+              <FormField>
+                <FormLabel>Travel & Logistics Surcharge (₹) *</FormLabel>
+                <Input
+                  type="number"
+                  value={travelFee}
+                  onChange={(e) => setTravelFee(Number(e.target.value))}
+                  min={0}
+                  required
+                />
+              </FormField>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField>
+                <FormLabel>Advance Required to Lock Slot (₹) *</FormLabel>
+                <Input
+                  type="number"
+                  value={advanceRequired}
+                  onChange={(e) => setAdvanceRequired(Number(e.target.value))}
+                  min={0}
+                  max={totalQuoted}
+                  required
+                />
+              </FormField>
+
+              <FormField>
+                <FormLabel>Payment Deadline *</FormLabel>
+                <Input
+                  type="datetime-local"
+                  value={paymentDeadline}
+                  onChange={(e) => setPaymentDeadline(e.target.value)}
+                  required
+                />
+              </FormField>
+            </div>
+
+            {/* Calculations Breakdown */}
+            <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-line)] space-y-2 text-xs">
+              <div className="flex justify-between text-[var(--color-muted)]">
+                <span>Total Quotation Sum:</span>
+                <span className="font-semibold text-[var(--color-ink)]">₹{totalQuoted.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between text-[var(--color-muted)]">
+                <span>Advance to Confirm:</span>
+                <span className="font-semibold text-[var(--color-rose-deep)]">₹{advanceRequired.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex justify-between border-t border-[var(--color-line)] pt-2 font-bold text-[var(--color-ink)]">
+                <span>Remaining Balance Due on Event Day:</span>
+                <span>₹{balanceDue.toLocaleString("en-IN")}</span>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setSelectedRequest(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={createQuoteMutation.isPending}
+                className="gap-2"
+              >
+                <Send className="h-4 w-4" />
+                {createQuoteMutation.isPending ? "Issuing Quote..." : "Issue & Send Quote"}
+              </Button>
+            </div>
+          </form>
         )}
       </Dialog>
     </div>
